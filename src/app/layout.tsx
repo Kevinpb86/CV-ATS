@@ -2,10 +2,10 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'CV-ATS Builder Pro | Generator Resume Standar Kinobi',
+  title: 'CareerPeak ATS | Generator Resume ATS-Friendly Pro',
   description:
     'Aplikasi pembuat CV ATS-friendly interaktif dengan live preview A4, pengecekan skor ATS otomatis, dan unduh langsung PDF vektor berkualitas tinggi.',
-  keywords: ['cv ats', 'resume builder', 'ats friendly cv', 'kinobi cv', 'buat cv gratis', 'download pdf cv']
+  keywords: ['cv ats', 'resume builder', 'ats friendly cv', 'careerpeak ats', 'buat cv gratis', 'download pdf cv']
 };
 
 export default function RootLayout({
@@ -14,7 +14,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id" className="h-full antialiased dark">
+    <html lang="id" className="h-full antialiased">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -23,7 +23,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full flex flex-col bg-[#090d16] text-slate-100 selection:bg-indigo-500 selection:text-white">
+      <body className="min-h-full flex flex-col bg-[#f8fafc] text-slate-900 selection:bg-indigo-600 selection:text-white">
         {children}
       </body>
     </html>

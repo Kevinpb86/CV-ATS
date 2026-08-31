@@ -1,19 +1,30 @@
 'use client';
 
 import React from 'react';
-import { ExperienceItem } from '@/types/cv';
-import { Plus, Trash2, ChevronUp, ChevronDown, Briefcase, PlusCircle, Sparkles } from 'lucide-react';
+import { ExperienceItem, Language } from '@/types/cv';
+import { Briefcase, Plus, Trash2, ChevronUp, ChevronDown, Sparkles, PlusCircle } from 'lucide-react';
+import { getTranslation } from '@/utils/translations';
 
 interface ExperienceFormProps {
   experiences: ExperienceItem[];
   onChange: (experiences: ExperienceItem[]) => void;
+  language?: Language;
 }
 
-const QUICK_VERBS = ['Spearheaded', 'Optimized', 'Architected', 'Developed', 'Engineered', 'Automated', 'Led', 'Scaled'];
+const ACTION_VERB_SUGGESTIONS = [
+  'Spearheaded', 'Architected', 'Optimized', 'Developed', 'Built', 'Increased',
+  'Reduced', 'Engineered', 'Implemented', 'Mentored', 'Collaborated', 'Designed'
+];
 
-export const ExperienceForm: React.FC<ExperienceFormProps> = ({ experiences, onChange }) => {
-  const handleAddExperience = () => {
-    const newExp: ExperienceItem = {
+export const ExperienceForm: React.FC<ExperienceFormProps> = ({
+  experiences,
+  onChange,
+  language = 'id'
+}) => {
+  const t = getTranslation(language);
+
+  const handleAdd = () => {
+    const newItem: ExperienceItem = {
       id: `exp-${Date.now()}`,
       role: '',
       company: '',
@@ -23,276 +34,296 @@ export const ExperienceForm: React.FC<ExperienceFormProps> = ({ experiences, onC
       current: false,
       bulletPoints: ['']
     };
-    onChange([newExp, ...experiences]);
+    onChange([...experiences, newItem]);
   };
 
-  const handleUpdate = (index: number, updated: Partial<ExperienceItem>) => {
-    const next = [...experiences];
-    next[index] = { ...next[index], ...updated };
-    onChange(next);
+  const handleRemove = (id: string) => {
+    onChange(experiences.filter((item) => item.id !== id));
   };
 
-  const handleRemove = (index: number) => {
-    const next = experiences.filter((_, i) => i !== index);
-    onChange(next);
+  const handleChange = (id: string, field: keyof ExperienceItem, value: any) => {
+    onChange(
+      experiences.map((item) => (item.id === id ? { ...item, [field]: value } : item))
+    );
   };
 
   const handleMove = (index: number, direction: 'up' | 'down') => {
-    if (direction === 'up' && index === 0) return;
-    if (direction === 'down' && index === experiences.length - 1) return;
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
-    const next = [...experiences];
-    const temp = next[index];
-    next[index] = next[targetIndex];
-    next[targetIndex] = temp;
-    onChange(next);
+    if (targetIndex < 0 || targetIndex >= experiences.length) return;
+    const newItems = [...experiences];
+    const temp = newItems[index];
+    newItems[index] = newItems[targetIndex];
+    newItems[targetIndex] = temp;
+    onChange(newItems);
   };
 
-  // Bullet point handlers
-  const handleBulletChange = (expIndex: number, bpIndex: number, value: string) => {
-    const exp = experiences[expIndex];
-    const newBullets = [...exp.bulletPoints];
-    newBullets[bpIndex] = value;
-    handleUpdate(expIndex, { bulletPoints: newBullets });
+  const handleBulletChange = (expId: string, bulletIdx: number, val: string) => {
+    onChange(
+      experiences.map((item) => {
+        if (item.id !== expId) return item;
+        const newBullets = [...item.bulletPoints];
+        newBullets[bulletIdx] = val;
+        return { ...item, bulletPoints: newBullets };
+      })
+    );
   };
 
-  const handleAddBullet = (expIndex: number, prefix = '') => {
-    const exp = experiences[expIndex];
-    handleUpdate(expIndex, { bulletPoints: [...exp.bulletPoints, prefix] });
+  const handleAddBullet = (expId: string) => {
+    onChange(
+      experiences.map((item) => {
+        if (item.id !== expId) return item;
+        return { ...item, bulletPoints: [...item.bulletPoints, ''] };
+      })
+    );
   };
 
-  const handleRemoveBullet = (expIndex: number, bpIndex: number) => {
-    const exp = experiences[expIndex];
-    if (exp.bulletPoints.length <= 1) {
-      handleUpdate(expIndex, { bulletPoints: [''] });
-      return;
-    }
-    const newBullets = exp.bulletPoints.filter((_, i) => i !== bpIndex);
-    handleUpdate(expIndex, { bulletPoints: newBullets });
+  const handleRemoveBullet = (expId: string, bulletIdx: number) => {
+    onChange(
+      experiences.map((item) => {
+        if (item.id !== expId) return item;
+        const newBullets = item.bulletPoints.filter((_, idx) => idx !== bulletIdx);
+        return { ...item, bulletPoints: newBullets.length > 0 ? newBullets : [''] };
+      })
+    );
+  };
+
+  const insertActionVerb = (expId: string, bulletIdx: number, verb: string) => {
+    const item = experiences.find((e) => e.id === expId);
+    if (!item) return;
+    const currentVal = item.bulletPoints[bulletIdx] || '';
+    const newVal = currentVal ? `${verb} ${currentVal}` : `${verb} `;
+    handleBulletChange(expId, bulletIdx, newVal);
   };
 
   return (
-    <div className="space-y-4">
-      {/* Header and Add Button */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-            <Briefcase size={14} className="text-indigo-400" />
-            <span>Riwayat Pengalaman Kerja ({experiences.length})</span>
-          </h3>
-          <p className="text-[11px] text-slate-400 mt-0.5">
-            Format STAR: Awali poin dengan kata kerja aksi & sertakan hasil capaian terukur
-          </p>
+    <div className="space-y-5">
+      {/* Action Verb Helper Banner */}
+      <div className="p-3.5 bg-indigo-50/70 border border-slate-300 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs text-slate-800">
+        <div className="flex items-center gap-2">
+          <Sparkles size={14} className="text-indigo-600 shrink-0" />
+          <span className="font-bold text-slate-800 text-[11px]">
+            {t.verbBannerTitle}
+          </span>
         </div>
-        <button
-          type="button"
-          onClick={handleAddExperience}
-          className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition shadow-sm"
-        >
-          <Plus size={14} />
-          <span>Tambah Pengalaman</span>
-        </button>
+        <div className="flex flex-wrap gap-1 text-[10px]">
+          {ACTION_VERB_SUGGESTIONS.slice(0, 6).map((verb) => (
+            <span key={verb} className="px-2 py-0.5 bg-white border border-slate-300 text-indigo-700 rounded font-mono font-bold shadow-2xs">
+              {verb}
+            </span>
+          ))}
+        </div>
       </div>
 
       {experiences.length === 0 && (
-        <div className="text-center py-8 px-4 border border-dashed border-slate-800 rounded-xl text-slate-400 bg-slate-900/30">
-          <Briefcase size={28} className="mx-auto mb-2 text-slate-600" />
-          <p className="text-sm font-medium text-slate-300">Belum ada pengalaman kerja</p>
-          <p className="text-xs text-slate-500 mt-1">
-            Klik tombol &quot;Tambah Pengalaman&quot; di atas untuk memasukkan riwayat karier Anda.
+        <div className="p-8 text-center bg-slate-50/80 border-2 border-dashed border-slate-300 rounded-2xl space-y-3">
+          <Briefcase size={28} className="mx-auto text-slate-400" />
+          <p className="text-xs text-slate-600 font-semibold">
+            {t.noExperience}
           </p>
+          <button
+            type="button"
+            onClick={handleAdd}
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-md shadow-indigo-600/20 transition"
+          >
+            <Plus size={14} />
+            <span>{t.btnAddExperience}</span>
+          </button>
         </div>
       )}
 
-      {/* Experience Cards */}
-      <div className="space-y-4">
-        {experiences.map((exp, expIdx) => (
-          <div
-            key={exp.id}
-            className="p-4 bg-slate-900/80 border border-slate-800 hover:border-slate-700/80 rounded-xl space-y-3.5 transition"
-          >
-            {/* Top Card Controls */}
-            <div className="flex items-center justify-between pb-2 border-b border-slate-800/80">
-              <span className="text-xs font-semibold text-indigo-400 flex items-center gap-1.5">
-                <span className="w-5 h-5 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-800/60 flex items-center justify-center text-[10px]">
-                  {expIdx + 1}
-                </span>
-                <span>{exp.role || 'Posisi Baru'}</span>
+      {experiences.map((item, index) => (
+        <div
+          key={item.id}
+          className="p-4 sm:p-5 bg-white border border-slate-300 rounded-2xl shadow-xs space-y-4 hover:border-slate-400 transition-all"
+        >
+          {/* Card Header & Controls */}
+          <div className="flex items-center justify-between pb-2.5 border-b border-slate-200">
+            <div className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-extrabold shadow-2xs">
+                {index + 1}
               </span>
-
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => handleMove(expIdx, 'up')}
-                  disabled={expIdx === 0}
-                  className="p-1 text-slate-400 hover:text-white disabled:opacity-30 disabled:hover:text-slate-400 rounded"
-                  title="Pindah ke Atas"
-                >
-                  <ChevronUp size={15} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleMove(expIdx, 'down')}
-                  disabled={expIdx === experiences.length - 1}
-                  className="p-1 text-slate-400 hover:text-white disabled:opacity-30 disabled:hover:text-slate-400 rounded"
-                  title="Pindah ke Bawah"
-                >
-                  <ChevronDown size={15} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleRemove(expIdx)}
-                  className="p-1 text-rose-400 hover:text-rose-300 hover:bg-rose-950/40 rounded transition ml-1"
-                  title="Hapus Pengalaman"
-                >
-                  <Trash2 size={15} />
-                </button>
-              </div>
+              <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                {item.role || (language === 'en' ? 'Work Experience' : 'Pengalaman Kerja')}
+              </h4>
             </div>
 
-            {/* Inputs: Role & Company */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[11px] font-medium text-slate-400 mb-1">
-                  Posisi / Jabatan *
-                </label>
-                <input
-                  type="text"
-                  value={exp.role}
-                  onChange={(e) => handleUpdate(expIdx, { role: e.target.value })}
-                  placeholder="misal: Lead Full Stack Engineer"
-                  className="w-full px-3 py-1.5 text-xs bg-slate-950 border border-slate-700/80 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
-                />
-              </div>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => handleMove(index, 'up')}
+                disabled={index === 0}
+                className="p-1 text-slate-400 hover:text-slate-800 disabled:opacity-30 rounded hover:bg-slate-100"
+                title="Move Up"
+              >
+                <ChevronUp size={14} />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleMove(index, 'down')}
+                disabled={index === experiences.length - 1}
+                className="p-1 text-slate-400 hover:text-slate-800 disabled:opacity-30 rounded hover:bg-slate-100"
+                title="Move Down"
+              >
+                <ChevronDown size={14} />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleRemove(item.id)}
+                className="p-1 text-slate-400 hover:text-rose-600 rounded hover:bg-rose-50 ml-1"
+                title="Delete Experience"
+              >
+                <Trash2 size={14} />
+              </button>
+            </div>
+          </div>
 
-              <div>
-                <label className="block text-[11px] font-medium text-slate-400 mb-1">
-                  Nama Perusahaan *
-                </label>
-                <input
-                  type="text"
-                  value={exp.company}
-                  onChange={(e) => handleUpdate(expIdx, { company: e.target.value })}
-                  placeholder="misal: PT Inovasi Nusantara"
-                  className="w-full px-3 py-1.5 text-xs bg-slate-950 border border-slate-700/80 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
-                />
-              </div>
+          {/* Role & Company */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                {t.role}
+              </label>
+              <input
+                type="text"
+                value={item.role}
+                onChange={(e) => handleChange(item.id, 'role', e.target.value)}
+                placeholder="e.g. Lead Software Engineer"
+                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+              />
             </div>
 
-            {/* Inputs: Location & Dates */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div>
-                <label className="block text-[11px] font-medium text-slate-400 mb-1">
-                  Lokasi (Kota, Negara)
-                </label>
-                <input
-                  type="text"
-                  value={exp.location}
-                  onChange={(e) => handleUpdate(expIdx, { location: e.target.value })}
-                  placeholder="misal: Jakarta, Indonesia"
-                  className="w-full px-3 py-1.5 text-xs bg-slate-950 border border-slate-700/80 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
-                />
-              </div>
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                {t.company}
+              </label>
+              <input
+                type="text"
+                value={item.company}
+                onChange={(e) => handleChange(item.id, 'company', e.target.value)}
+                placeholder="e.g. Tech Global Inc."
+                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+              />
+            </div>
+          </div>
 
-              <div>
-                <label className="block text-[11px] font-medium text-slate-400 mb-1">
-                  Mulai (Bulan & Tahun)
-                </label>
-                <input
-                  type="text"
-                  value={exp.startDate}
-                  onChange={(e) => handleUpdate(expIdx, { startDate: e.target.value })}
-                  placeholder="misal: Jan 2023"
-                  className="w-full px-3 py-1.5 text-xs bg-slate-950 border border-slate-700/80 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
-                />
-              </div>
+          {/* Location & Dates */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                {t.companyLocation}
+              </label>
+              <input
+                type="text"
+                value={item.location}
+                onChange={(e) => handleChange(item.id, 'location', e.target.value)}
+                placeholder="e.g. San Francisco, CA"
+                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+              />
+            </div>
 
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-[11px] font-medium text-slate-400">
-                    Selesai
-                  </label>
-                  <label className="text-[10px] text-slate-400 flex items-center gap-1 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={exp.current}
-                      onChange={(e) => handleUpdate(expIdx, { current: e.target.checked })}
-                      className="rounded bg-slate-900 border-slate-700 text-indigo-600 focus:ring-0"
-                    />
-                    <span>Masih Aktif</span>
-                  </label>
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                {t.startDate}
+              </label>
+              <input
+                type="text"
+                value={item.startDate}
+                onChange={(e) => handleChange(item.id, 'startDate', e.target.value)}
+                placeholder="e.g. Jan 2022"
+                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                {t.endDate}
+              </label>
+              <input
+                type="text"
+                disabled={item.current}
+                value={item.current ? 'Present' : item.endDate}
+                onChange={(e) => handleChange(item.id, 'endDate', e.target.value)}
+                placeholder="e.g. Dec 2023"
+                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs disabled:opacity-50 transition-all"
+              />
+              <label className="flex items-center gap-1.5 mt-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={item.current}
+                  onChange={(e) => handleChange(item.id, 'current', e.target.checked)}
+                  className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+                />
+                <span className="text-[10px] font-semibold text-slate-600">{t.currentlyWork}</span>
+              </label>
+            </div>
+          </div>
+
+          {/* Bullet Points */}
+          <div className="space-y-2 pt-1">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700">
+              {t.achievements}
+            </label>
+
+            {item.bulletPoints.map((bullet, bIdx) => (
+              <div key={bIdx} className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-slate-400 font-bold text-xs shrink-0">•</span>
+                  <input
+                    type="text"
+                    value={bullet}
+                    onChange={(e) => handleBulletChange(item.id, bIdx, e.target.value)}
+                    placeholder={t.bulletPlaceholderExp}
+                    className="flex-1 px-3 py-2 text-xs font-medium bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveBullet(item.id, bIdx)}
+                    className="p-1 text-slate-400 hover:text-rose-600 rounded hover:bg-rose-50 shrink-0"
+                    title="Delete Bullet"
+                  >
+                    <Trash2 size={13} />
+                  </button>
                 </div>
-                <input
-                  type="text"
-                  disabled={exp.current}
-                  value={exp.current ? 'Present' : exp.endDate}
-                  onChange={(e) => handleUpdate(expIdx, { endDate: e.target.value })}
-                  placeholder="misal: Des 2024"
-                  className="w-full px-3 py-1.5 text-xs bg-slate-950 border border-slate-700/80 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 disabled:opacity-50"
-                />
-              </div>
-            </div>
 
-            {/* Bullet Points Section */}
-            <div className="pt-2">
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-[11px] font-semibold text-slate-300">
-                  Uraian Tanggung Jawab & Capaian (Bullet Points)
-                </label>
-                {/* Action Verbs Quick Bar */}
-                <div className="flex items-center gap-1 overflow-x-auto text-[10px]">
-                  <span className="text-slate-500 flex items-center gap-0.5">
-                    <Sparkles size={11} className="text-amber-400" />
-                    <span>Sisipkan:</span>
-                  </span>
-                  {QUICK_VERBS.slice(0, 4).map((verb) => (
+                {/* Quick Verb Chips for this bullet */}
+                <div className="flex flex-wrap items-center gap-1 pl-4 text-[9px] text-slate-500">
+                  <span className="font-semibold text-slate-500">{t.insertVerb}</span>
+                  {ACTION_VERB_SUGGESTIONS.slice(0, 5).map((verb) => (
                     <button
                       key={verb}
                       type="button"
-                      onClick={() => handleAddBullet(expIdx, `${verb} `)}
-                      className="px-1.5 py-0.5 bg-slate-800 text-indigo-300 hover:bg-indigo-600 hover:text-white rounded transition"
+                      onClick={() => insertActionVerb(item.id, bIdx, verb)}
+                      className="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-indigo-50 text-indigo-700 font-mono transition border border-slate-300"
                     >
                       +{verb}
                     </button>
                   ))}
                 </div>
               </div>
+            ))}
 
-              <div className="space-y-2">
-                {exp.bulletPoints.map((bp, bpIdx) => (
-                  <div key={bpIdx} className="flex items-start gap-2">
-                    <span className="text-slate-500 text-sm mt-1">•</span>
-                    <textarea
-                      rows={2}
-                      value={bp}
-                      onChange={(e) => handleBulletChange(expIdx, bpIdx, e.target.value)}
-                      placeholder="Tuliskan aksi dan dampak terukur (misal: Spearheaded migrasi sistem yang memangkas latensi sebesar 40%)..."
-                      className="flex-1 px-3 py-1.5 text-xs bg-slate-950 border border-slate-700/80 rounded-lg text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 leading-normal"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveBullet(expIdx, bpIdx)}
-                      className="p-1 text-slate-500 hover:text-rose-400 mt-1"
-                      title="Hapus baris"
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => handleAddBullet(expIdx)}
-                className="mt-2 flex items-center gap-1 text-xs text-indigo-400 hover:text-indigo-300 font-medium transition"
-              >
-                <PlusCircle size={13} />
-                <span>Tambah Poin Uraian</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => handleAddBullet(item.id)}
+              className="flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:text-indigo-700 pt-1"
+            >
+              <PlusCircle size={13} />
+              <span>{t.btnAddBullet}</span>
+            </button>
           </div>
-        ))}
-      </div>
+        </div>
+      ))}
+
+      {experiences.length > 0 && (
+        <button
+          type="button"
+          onClick={handleAdd}
+          className="w-full py-2.5 px-4 text-xs font-bold text-indigo-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-2xl flex items-center justify-center gap-2 transition shadow-2xs"
+        >
+          <Plus size={14} />
+          <span>{t.btnAddExperienceMore}</span>
+        </button>
+      )}
     </div>
   );
 };

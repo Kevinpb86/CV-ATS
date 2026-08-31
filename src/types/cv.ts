@@ -1,6 +1,9 @@
 export interface PersonalInfo {
   fullName: string;
   jobTitle: string;
+  headline?: string;
+  noticePeriod?: string;
+  photoUrl?: string;
   email: string;
   phone: string;
   location: string;
@@ -66,7 +69,17 @@ export interface CVData {
   certifications: CertificationItem[];
 }
 
-export type CVTemplateType = 'harvard' | 'modern' | 'minimal';
+export interface CVStyleConfig {
+  fontFamily: string;
+  fontSize: 'small' | 'medium' | 'large';
+  lineHeight: number;
+  accentColor: string;
+  alignment: 'left' | 'center';
+}
+
+export type CVTemplateType = 'harvard' | 'modern' | 'minimal' | 'executive' | 'tech';
+
+export type Language = 'id' | 'en';
 
 export interface AtsCheckItem {
   id: string;

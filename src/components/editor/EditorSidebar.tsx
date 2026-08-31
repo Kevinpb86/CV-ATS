@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import { CVData } from '@/types/cv';
+import { CVData, Language } from '@/types/cv';
 import { PersonalInfoForm } from './PersonalInfoForm';
-import { SummaryForm } from './SummaryForm';
 import { ExperienceForm } from './ExperienceForm';
 import { EducationForm } from './EducationForm';
 import { SkillsForm } from './SkillsForm';
@@ -11,7 +10,6 @@ import { ProjectsForm } from './ProjectsForm';
 import { CertificationsForm } from './CertificationsForm';
 import {
   User,
-  FileText,
   Briefcase,
   GraduationCap,
   Code,
@@ -20,65 +18,86 @@ import {
   Download,
   Upload,
   RefreshCw,
-  RotateCcw
+  RotateCcw,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { exportCVToJSON, importCVFromJSON } from '@/utils/storage';
-import { SAMPLE_CV_DATA, EMPTY_CV_DATA } from '@/utils/defaultData';
+import { SAMPLE_CV_DATA, SAMPLE_CV_DATA_EN, EMPTY_CV_DATA } from '@/utils/defaultData';
+import { getTranslation } from '@/utils/translations';
 
 interface EditorSidebarProps {
   data: CVData;
   onChange: (data: CVData) => void;
+  language: Language;
 }
 
-type TabType = 'personal' | 'summary' | 'experience' | 'education' | 'skills' | 'projects' | 'certifications';
+type TabType = 'personal' | 'experience' | 'education' | 'skills' | 'projects' | 'certifications';
 
-export const EditorSidebar: React.FC<EditorSidebarProps> = ({ data, onChange }) => {
+export const EditorSidebar: React.FC<EditorSidebarProps> = ({ data, onChange, language }) => {
   const [activeTab, setActiveTab] = useState<TabType>('personal');
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  const t = getTranslation(language);
 
   const tabs: { id: TabType; label: string; icon: React.ReactNode; count?: number }[] = [
-    { id: 'personal', label: 'Data Pribadi', icon: <User size={15} /> },
-    { id: 'summary', label: 'Ringkasan', icon: <FileText size={15} /> },
+    { id: 'personal', label: t.tabPersonal, icon: <User size={14} /> },
     {
       id: 'experience',
-      label: 'Pengalaman',
-      icon: <Briefcase size={15} />,
+      label: t.tabExperience,
+      icon: <Briefcase size={14} />,
       count: data.experiences.length
     },
     {
       id: 'education',
-      label: 'Pendidikan',
-      icon: <GraduationCap size={15} />,
+      label: t.tabEducation,
+      icon: <GraduationCap size={14} />,
       count: data.education.length
     },
     {
       id: 'skills',
-      label: 'Keahlian',
-      icon: <Code size={15} />,
+      label: t.tabSkills,
+      icon: <Code size={14} />,
       count: data.skills.reduce((acc, cat) => acc + cat.items.length, 0)
     },
     {
       id: 'projects',
-      label: 'Proyek',
-      icon: <FolderGit2 size={15} />,
+      label: t.tabProjects,
+      icon: <FolderGit2 size={14} />,
       count: data.projects.length
     },
     {
       id: 'certifications',
-      label: 'Sertifikasi',
-      icon: <Award size={15} />,
+      label: t.tabCertifications,
+      icon: <Award size={14} />,
       count: data.certifications.length
     }
   ];
 
+  const handleScroll = (direction: 'left' | 'right') => {
+    if (!scrollContainerRef.current) return;
+    const scrollAmount = 200;
+    scrollContainerRef.current.scrollBy({
+      left: direction === 'left' ? -scrollAmount : scrollAmount,
+      behavior: 'smooth'
+    });
+  };
+
   const handleLoadSample = () => {
-    if (confirm('Muat contoh data CV ATS lengkap? Data saat ini akan digantikan dengan template contoh.')) {
-      onChange(SAMPLE_CV_DATA);
+    const confirmMsg = language === 'en'
+      ? 'Load full sample ATS resume data?'
+      : 'Muat contoh data CV ATS lengkap? Data saat ini akan digantikan dengan template contoh.';
+    if (confirm(confirmMsg)) {
+      onChange(language === 'en' ? SAMPLE_CV_DATA_EN : SAMPLE_CV_DATA);
     }
   };
 
   const handleClear = () => {
-    if (confirm('Kosongkan semua isian CV? Tindakan ini tidak dapat dibatalkan jika belum diekspor ke JSON.')) {
+    const confirmMsg = language === 'en'
+      ? 'Clear all resume fields?'
+      : 'Kosongkan semua isian CV? Tindakan ini tidak dapat dibatalkan jika belum diekspor ke JSON.';
+    if (confirm(confirmMsg)) {
       onChange(EMPTY_CV_DATA);
     }
   };
@@ -93,122 +112,45 @@ export const EditorSidebar: React.FC<EditorSidebarProps> = ({ data, onChange }) 
     try {
       const importedData = await importCVFromJSON(file);
       onChange(importedData);
-      alert('Data CV berhasil diimpor!');
+      alert(language === 'en' ? 'CV Data imported successfully!' : 'Data CV berhasil diimpor!');
     } catch (err: any) {
-      alert(`Gagal mengimpor data: ${err.message || 'File tidak valid'}`);
+      alert(`Import error: ${err.message || 'Invalid file'}`);
     }
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   return (
-    <div className="flex flex-col h-full bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden shadow-2xl">
-      {/* Tab Navigation Strip */}
-      <div className="flex border-b border-slate-800 bg-slate-950/70 overflow-x-auto scrollbar-none px-2 pt-2 gap-1 select-none">
-        {tabs.map((tab) => {
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-t-lg transition whitespace-nowrap border-t border-x ${
-                isActive
-                  ? 'bg-slate-900 text-indigo-400 border-slate-700/80 border-b-transparent shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200 border-transparent hover:bg-slate-900/40'
-              }`}
-            >
-              {tab.icon}
-              <span>{tab.label}</span>
-              {typeof tab.count === 'number' && tab.count > 0 && (
-                <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                    isActive ? 'bg-indigo-950 text-indigo-300' : 'bg-slate-800 text-slate-400'
-                  }`}
-                >
-                  {tab.count}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+    <div className="flex flex-col bg-white border border-slate-200/80 rounded-3xl overflow-hidden shadow-xl shadow-slate-200/40">
+      {/* Top Header Controls */}
+      <div className="px-4 py-3 bg-slate-50/90 border-b border-slate-200/80 flex items-center justify-between gap-3 select-none">
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="w-2.5 h-2.5 rounded-full bg-indigo-600 animate-pulse"></span>
+          <h2 className="text-xs font-extrabold uppercase tracking-widest text-slate-800">
+            {t.navTitle}
+          </h2>
+        </div>
 
-      {/* Main Tab Content Scroll Area */}
-      <div className="flex-1 overflow-y-auto p-5">
-        {activeTab === 'personal' && (
-          <PersonalInfoForm
-            data={data.personalInfo}
-            onChange={(personalInfo) => onChange({ ...data, personalInfo })}
-          />
-        )}
-
-        {activeTab === 'summary' && (
-          <SummaryForm
-            summary={data.summary}
-            onChange={(summary) => onChange({ ...data, summary })}
-          />
-        )}
-
-        {activeTab === 'experience' && (
-          <ExperienceForm
-            experiences={data.experiences}
-            onChange={(experiences) => onChange({ ...data, experiences })}
-          />
-        )}
-
-        {activeTab === 'education' && (
-          <EducationForm
-            education={data.education}
-            onChange={(education) => onChange({ ...data, education })}
-          />
-        )}
-
-        {activeTab === 'skills' && (
-          <SkillsForm
-            skills={data.skills}
-            onChange={(skills) => onChange({ ...data, skills })}
-          />
-        )}
-
-        {activeTab === 'projects' && (
-          <ProjectsForm
-            projects={data.projects}
-            onChange={(projects) => onChange({ ...data, projects })}
-          />
-        )}
-
-        {activeTab === 'certifications' && (
-          <CertificationsForm
-            certifications={data.certifications}
-            onChange={(certifications) => onChange({ ...data, certifications })}
-          />
-        )}
-      </div>
-
-      {/* Bottom Management Bar */}
-      <div className="p-3 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div className="flex items-center gap-2">
+        {/* Action Buttons */}
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={handleLoadSample}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition font-medium text-[11px]"
-            title="Muat Data Contoh"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-2xs font-bold text-[10px] transition"
+            title={t.btnSample}
           >
-            <RefreshCw size={12} />
-            <span>Contoh Data</span>
+            <RefreshCw size={11} className="text-indigo-600" />
+            <span className="hidden sm:inline">{t.btnSample}</span>
           </button>
           <button
             type="button"
             onClick={handleClear}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-rose-950/50 hover:text-rose-300 text-slate-400 transition font-medium text-[11px]"
-            title="Kosongkan Semua Form"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 shadow-2xs font-bold text-[10px] transition"
+            title={t.btnReset}
           >
-            <RotateCcw size={12} />
-            <span>Reset</span>
+            <RotateCcw size={11} />
+            <span className="hidden sm:inline">{t.btnReset}</span>
           </button>
-        </div>
 
-        <div className="flex items-center gap-2">
           <input
             type="file"
             ref={fileInputRef}
@@ -219,22 +161,135 @@ export const EditorSidebar: React.FC<EditorSidebarProps> = ({ data, onChange }) 
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition font-medium text-[11px]"
-            title="Buka File JSON CV Sebelumnya"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-2xs font-bold text-[10px] transition"
+            title={t.btnImport}
           >
-            <Upload size={12} />
-            <span>Import JSON</span>
+            <Upload size={11} className="text-indigo-600" />
+            <span className="hidden sm:inline">{t.btnImport}</span>
           </button>
           <button
             type="button"
             onClick={handleExportJSON}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-950/60 hover:bg-indigo-900/80 text-indigo-300 hover:text-indigo-200 border border-indigo-800/50 transition font-medium text-[11px]"
-            title="Simpan File JSON Cadangan"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-extrabold text-[10px] transition shadow-2xs"
+            title={t.btnBackup}
           >
-            <Download size={12} />
-            <span>Backup JSON</span>
+            <Download size={11} />
+            <span className="hidden sm:inline">{t.btnBackup}</span>
           </button>
         </div>
+      </div>
+
+      {/* Horizontal Tab Navigation Bar with Smooth Scroll Arrows */}
+      <div className="px-2 py-2 bg-slate-50/50 border-b border-slate-200/80 flex items-center gap-1.5 relative select-none">
+        {/* Scroll Left Button */}
+        <button
+          type="button"
+          onClick={() => handleScroll('left')}
+          className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-indigo-600 hover:border-indigo-300 shadow-2xs shrink-0 transition"
+          title="Scroll Left"
+        >
+          <ChevronLeft size={14} />
+        </button>
+
+        {/* Scrollable Tabs Track */}
+        <div
+          ref={scrollContainerRef}
+          className="flex-1 flex items-center gap-1.5 overflow-x-auto scroll-smooth scrollbar-none py-0.5 px-0.5"
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+        >
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`whitespace-nowrap flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
+                  isActive
+                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
+                    : 'bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-200/80 shadow-2xs'
+                }`}
+              >
+                <span className={isActive ? 'text-white' : 'text-indigo-600'}>
+                  {tab.icon}
+                </span>
+                <span>{tab.label}</span>
+                {typeof tab.count === 'number' && tab.count > 0 && (
+                  <span
+                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-extrabold ${
+                      isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700 border border-slate-200'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Scroll Right Button */}
+        <button
+          type="button"
+          onClick={() => handleScroll('right')}
+          className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-indigo-600 hover:border-indigo-300 shadow-2xs shrink-0 transition"
+          title="Scroll Right"
+        >
+          <ChevronRight size={14} />
+        </button>
+      </div>
+
+      {/* Main Form Content Area - Natural Flow (No separate inner scrollbar) */}
+      <div className="p-4 sm:p-5 bg-white">
+        {activeTab === 'personal' && (
+          <PersonalInfoForm
+            data={data.personalInfo}
+            onChange={(personalInfo) => onChange({ ...data, personalInfo })}
+            summary={data.summary}
+            onSummaryChange={(summary) => onChange({ ...data, summary })}
+            language={language}
+          />
+        )}
+
+        {activeTab === 'experience' && (
+          <ExperienceForm
+            experiences={data.experiences}
+            onChange={(experiences) => onChange({ ...data, experiences })}
+            language={language}
+          />
+        )}
+
+        {activeTab === 'education' && (
+          <EducationForm
+            education={data.education}
+            onChange={(education) => onChange({ ...data, education })}
+            language={language}
+          />
+        )}
+
+        {activeTab === 'skills' && (
+          <SkillsForm
+            skills={data.skills}
+            onChange={(skills) => onChange({ ...data, skills })}
+            language={language}
+          />
+        )}
+
+        {activeTab === 'projects' && (
+          <ProjectsForm
+            projects={data.projects}
+            onChange={(projects) => onChange({ ...data, projects })}
+            language={language}
+          />
+        )}
+
+        {activeTab === 'certifications' && (
+          <CertificationsForm
+            certifications={data.certifications}
+            onChange={(certifications) => onChange({ ...data, certifications })}
+            language={language}
+          />
+        )}
       </div>
     </div>
   );

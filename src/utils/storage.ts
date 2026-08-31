@@ -1,8 +1,9 @@
-import { CVData } from '@/types/cv';
+import { CVData, Language } from '@/types/cv';
 import { SAMPLE_CV_DATA } from './defaultData';
 
-const STORAGE_KEY = 'kinobi_cv_ats_data';
-const TEMPLATE_STORAGE_KEY = 'kinobi_cv_ats_template';
+const STORAGE_KEY = 'careerpeak_cv_ats_data';
+const TEMPLATE_STORAGE_KEY = 'careerpeak_cv_ats_template';
+const LANG_STORAGE_KEY = 'careerpeak_cv_ats_lang';
 
 export function loadSavedCVData(): CVData {
   if (typeof window === 'undefined') {
@@ -33,13 +34,11 @@ export function saveCVData(data: CVData): void {
   }
 }
 
-export function loadSavedTemplate(): 'harvard' | 'modern' | 'minimal' {
+export function loadSavedTemplate(): any {
   if (typeof window === 'undefined') return 'harvard';
   try {
     const saved = localStorage.getItem(TEMPLATE_STORAGE_KEY);
-    if (saved === 'harvard' || saved === 'modern' || saved === 'minimal') {
-      return saved;
-    }
+    if (saved) return saved;
   } catch {
     // ignore
   }
@@ -49,6 +48,24 @@ export function loadSavedTemplate(): 'harvard' | 'modern' | 'minimal' {
 export function saveSelectedTemplate(template: string): void {
   if (typeof window === 'undefined') return;
   localStorage.setItem(TEMPLATE_STORAGE_KEY, template);
+}
+
+export function loadSavedLanguage(): Language {
+  if (typeof window === 'undefined') return 'id';
+  try {
+    const saved = localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved === 'id' || saved === 'en') {
+      return saved;
+    }
+  } catch {
+    // ignore
+  }
+  return 'id';
+}
+
+export function saveSelectedLanguage(lang: Language): void {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem(LANG_STORAGE_KEY, lang);
 }
 
 export function exportCVToJSON(data: CVData, customName?: string): void {

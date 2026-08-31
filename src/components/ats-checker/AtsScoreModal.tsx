@@ -1,9 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { AtsAnalysisResult } from '@/types/cv';
-import { COMMON_ACTION_VERBS } from '@/utils/atsAnalyzer';
-import { X, CheckCircle2, AlertCircle, Sparkles, TrendingUp, Award, Copy, Check } from 'lucide-react';
+import { Sparkles, CheckCircle2, AlertTriangle, Info, X, Copy, Check } from 'lucide-react';
 
 interface AtsScoreModalProps {
   isOpen: boolean;
@@ -11,201 +10,199 @@ interface AtsScoreModalProps {
   analysis: AtsAnalysisResult;
 }
 
-export const AtsScoreModal: React.FC<AtsScoreModalProps> = ({ isOpen, onClose, analysis }) => {
-  const [copiedVerb, setCopiedVerb] = useState<string | null>(null);
+export const AtsScoreModal: React.FC<AtsScoreModalProps> = ({
+  isOpen,
+  onClose,
+  analysis
+}) => {
+  const [copiedVerb, setCopiedVerb] = React.useState<string | null>(null);
 
   if (!isOpen) return null;
-
-  const getScoreColor = (score: number) => {
-    if (score >= 85) return 'text-emerald-400 border-emerald-500/50 bg-emerald-950/40';
-    if (score >= 70) return 'text-amber-400 border-amber-500/50 bg-amber-950/40';
-    return 'text-rose-400 border-rose-500/50 bg-rose-950/40';
-  };
-
-  const getScoreBadgeColor = (score: number) => {
-    if (score >= 85) return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
-    if (score >= 70) return 'bg-amber-500/20 text-amber-300 border-amber-500/40';
-    return 'bg-rose-500/20 text-rose-300 border-rose-500/40';
-  };
 
   const handleCopyVerb = (verb: string) => {
     navigator.clipboard.writeText(verb);
     setCopiedVerb(verb);
-    setTimeout(() => setCopiedVerb(null), 2000);
+    setTimeout(() => setCopiedVerb(null), 1500);
+  };
+
+  const getGradeBadge = (grade: string) => {
+    switch (grade) {
+      case 'Excellent':
+        return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      case 'Good':
+        return 'bg-amber-50 text-amber-700 border-amber-200';
+      default:
+        return 'bg-rose-50 text-rose-700 border-rose-200';
+    }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fadeIn">
-      <div
-        className="relative w-full max-w-2xl max-h-[90vh] bg-slate-900 border border-slate-700/70 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
-        role="dialog"
-        aria-modal="true"
-      >
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-fadeIn">
+      <div className="bg-white border border-slate-200/90 rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl text-slate-900">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-950/60">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-indigo-600/20 text-indigo-400 border border-indigo-500/30">
-              <Sparkles size={18} />
+        <div className="p-5 bg-slate-50/90 border-b border-slate-200/80 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-600/20">
+              <Sparkles size={20} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white tracking-wide">
-                Analisis & Rekomendasi ATS Score
-              </h2>
-              <p className="text-xs text-slate-400">
-                Kriteria standar sistem Applicant Tracking System internasional
+              <h3 className="font-extrabold text-base tracking-tight text-slate-900">
+                Audit Kepatuhan ATS (ATS Compliance Check)
+              </h3>
+              <p className="text-xs text-slate-500 font-medium">
+                Evaluasi otomatis berdasarkan 10 standar internasional mesin penyaring CV
               </p>
             </div>
           </div>
+
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition"
+            className="p-1.5 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-900 hover:bg-slate-200/80 transition"
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </div>
 
-        {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        {/* Content Body */}
+        <div className="p-5 sm:p-6 overflow-y-auto space-y-6">
           {/* Top Score Banner */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Score Ring */}
-            <div className={`col-span-1 p-4 rounded-xl border flex flex-col items-center justify-center text-center ${getScoreColor(analysis.score)}`}>
-              <span className="text-4xl font-extrabold tracking-tight">
-                {analysis.score}
-                <span className="text-base font-normal text-slate-400">/100</span>
-              </span>
-              <span className={`mt-2 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${getScoreBadgeColor(analysis.score)}`}>
-                {analysis.grade}
-              </span>
-            </div>
-
-            {/* Quick Metrics */}
-            <div className="col-span-2 grid grid-cols-2 gap-3">
-              <div className="p-3.5 bg-slate-800/60 rounded-xl border border-slate-700/50">
-                <div className="flex items-center gap-2 text-slate-400 text-xs mb-1">
-                  <TrendingUp size={14} className="text-indigo-400" />
-                  <span>Action Verbs</span>
-                </div>
-                <div className="text-xl font-bold text-white">
-                  {analysis.actionVerbsCount}{' '}
-                  <span className="text-xs font-normal text-slate-400">terdeteksi</span>
-                </div>
-                <p className="text-[11px] text-slate-400 mt-1">
-                  Target: minimal 3-5 kata aksi
-                </p>
+          <div className="p-5 rounded-2xl bg-gradient-to-br from-indigo-50/80 via-white to-purple-50/50 border border-indigo-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-4 text-center sm:text-left">
+              <div className="w-20 h-20 rounded-full border-4 border-indigo-600/30 flex items-center justify-center bg-white shrink-0 shadow-sm">
+                <span className="font-mono text-2xl font-extrabold text-indigo-600">
+                  {analysis.score}%
+                </span>
               </div>
-
-              <div className="p-3.5 bg-slate-800/60 rounded-xl border border-slate-700/50">
-                <div className="flex items-center gap-2 text-slate-400 text-xs mb-1">
-                  <Award size={14} className="text-amber-400" />
-                  <span>Metrik Terukur</span>
+              <div>
+                <div className="flex items-center gap-2 justify-center sm:justify-start">
+                  <span className="font-extrabold text-lg text-slate-900">
+                    Skor Kepatuhan ATS
+                  </span>
+                  <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${getGradeBadge(analysis.grade)}`}>
+                    {analysis.grade}
+                  </span>
                 </div>
-                <div className="text-xl font-bold text-white">
-                  {analysis.metricsCount}{' '}
-                  <span className="text-xs font-normal text-slate-400">angka/persen</span>
-                </div>
-                <p className="text-[11px] text-slate-400 mt-1">
-                  Target: minimal 2 capaian STAR
+                <p className="text-xs text-slate-600 mt-1 font-medium leading-relaxed">
+                  {analysis.score >= 85
+                    ? 'CV Anda memiliki tingkat kelulusan mesin ATS sangat tinggi! Siap digunakan untuk melamar.'
+                    : 'Beberapa kriteria penting belum terpenuhi. Ikuti rekomendasi perbaikan di bawah ini.'}
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Checklist Items */}
-          <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3 flex items-center gap-2">
-              <span>Hasil Pengecekan Kriteria ATS</span>
-              <span className="text-slate-500 font-normal">
-                ({analysis.checks.filter((c) => c.passed).length}/{analysis.checks.length} lolos)
-              </span>
-            </h3>
-
-            <div className="space-y-2.5">
-              {analysis.checks.map((check) => (
-                <div
-                  key={check.id}
-                  className={`p-3.5 rounded-xl border transition ${
-                    check.passed
-                      ? 'bg-slate-900/80 border-slate-800 hover:border-slate-700'
-                      : 'bg-rose-950/20 border-rose-900/40 hover:border-rose-800/60'
-                  }`}
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="mt-0.5 shrink-0">
-                      {check.passed ? (
-                        <CheckCircle2 size={18} className="text-emerald-400" />
-                      ) : (
-                        <AlertCircle size={18} className="text-rose-400" />
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between">
-                        <h4
-                          className={`text-sm font-semibold ${
-                            check.passed ? 'text-slate-200' : 'text-rose-200'
-                          }`}
-                        >
-                          {check.title}
-                        </h4>
-                        <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">
-                          +{check.scoreWeight} pts
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-300 mt-0.5">
-                        {check.description}
-                      </p>
-                      {!check.passed && (
-                        <p className="text-[11px] text-amber-300/90 mt-1.5 bg-amber-950/30 p-2 rounded border border-amber-900/40">
-                          💡 <strong>Tips Perbaikan:</strong> {check.tip}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
+          {/* Key Metrics Stats Grid */}
+          <div className="grid grid-cols-3 gap-3 text-center">
+            <div className="p-3 bg-slate-50 border border-slate-200/80 rounded-xl">
+              <div className="text-lg font-extrabold font-mono text-indigo-600">
+                {analysis.actionVerbsCount}
+              </div>
+              <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                Action Verbs
+              </div>
+            </div>
+            <div className="p-3 bg-slate-50 border border-slate-200/80 rounded-xl">
+              <div className="text-lg font-extrabold font-mono text-emerald-600">
+                {analysis.metricsCount}
+              </div>
+              <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                STAR Metrics
+              </div>
+            </div>
+            <div className="p-3 bg-slate-50 border border-slate-200/80 rounded-xl">
+              <div className="text-lg font-extrabold font-mono text-amber-600">
+                {analysis.wordCount}
+              </div>
+              <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                Total Kata
+              </div>
             </div>
           </div>
 
-          {/* Action Verbs Recommendation Cloud */}
-          <div className="p-4 bg-slate-950/70 border border-slate-800 rounded-xl">
-            <div className="flex items-center justify-between mb-2">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300">
-                Koleksi Kata Kerja Aksi (Klik untuk Salin)
+          {/* Action Verbs Cloud */}
+          <div className="p-4 bg-slate-50/80 border border-slate-200/80 rounded-2xl space-y-2.5">
+            <div className="flex items-center justify-between">
+              <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                Kata Kerja Aksesibilitas Disarankan (Action Verbs Cloud)
               </h4>
-              <span className="text-[10px] text-slate-400">
-                Gunakan di awal setiap bullet point
-              </span>
+              <span className="text-[10px] text-slate-500 font-medium">Klik untuk menyalin</span>
             </div>
-            <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto pr-1">
-              {COMMON_ACTION_VERBS.slice(0, 28).map((verb) => (
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                'Spearheaded', 'Optimized', 'Architected', 'Developed', 'Engineered',
+                'Accelerated', 'Integrated', 'Automated', 'Pioneered', 'Mentored'
+              ].map((verb) => (
                 <button
                   key={verb}
                   type="button"
                   onClick={() => handleCopyVerb(verb)}
-                  className="flex items-center gap-1 px-2.5 py-1 text-xs rounded-md bg-slate-800/90 text-slate-300 hover:text-white hover:bg-indigo-600 border border-slate-700/60 transition group"
-                  title="Klik untuk menyalin"
+                  className={`px-2.5 py-1 text-xs font-mono font-semibold rounded-lg border transition flex items-center gap-1 ${
+                    copiedVerb === verb
+                      ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                      : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-600 hover:text-indigo-600 shadow-2xs'
+                  }`}
                 >
-                  <span className="capitalize">{verb}</span>
-                  {copiedVerb === verb ? (
-                    <Check size={11} className="text-emerald-400" />
-                  ) : (
-                    <Copy size={11} className="opacity-40 group-hover:opacity-100" />
-                  )}
+                  <span>{verb}</span>
+                  {copiedVerb === verb ? <Check size={12} /> : <Copy size={11} className="opacity-50" />}
                 </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Checklist Items */}
+          <div className="space-y-3">
+            <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+              Detail Hasil Pemeriksaan ATS (10 Kriteria)
+            </h4>
+            <div className="space-y-2">
+              {analysis.checks.map((item) => (
+                <div
+                  key={item.id}
+                  className={`p-3.5 rounded-xl border flex items-start gap-3 transition ${
+                    item.passed
+                      ? 'bg-slate-50/80 border-slate-200/80'
+                      : 'bg-rose-50/60 border-rose-200/80'
+                  }`}
+                >
+                  {item.passed ? (
+                    <CheckCircle2 size={18} className="text-emerald-600 shrink-0 mt-0.5" />
+                  ) : (
+                    <AlertTriangle size={18} className="text-rose-600 shrink-0 mt-0.5" />
+                  )}
+                  <div className="flex-1 space-y-0.5">
+                    <div className="flex items-center justify-between">
+                      <span className="font-extrabold text-xs text-slate-900">
+                        {item.title}
+                      </span>
+                      <span className="text-[10px] font-mono text-slate-500 font-bold">
+                        +{item.scoreWeight} pts
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-600 leading-relaxed font-medium">
+                      {item.description}
+                    </p>
+                    {!item.passed && (
+                      <div className="mt-1.5 p-2 rounded-lg bg-rose-100/70 border border-rose-200/60 text-[11px] text-rose-800 font-medium flex items-center gap-1.5">
+                        <Info size={13} className="shrink-0 text-rose-600" />
+                        <span>{item.tip}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
               ))}
             </div>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3.5 border-t border-slate-800 bg-slate-950 flex justify-end">
+        <div className="p-4 bg-slate-50/90 border-t border-slate-200/80 flex justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition"
+            className="px-5 py-2 text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-md transition"
           >
-            Tutup & Lanjut Edit
+            Mengerti & Tutup
           </button>
         </div>
       </div>
