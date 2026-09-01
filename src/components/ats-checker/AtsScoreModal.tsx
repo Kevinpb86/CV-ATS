@@ -37,8 +37,8 @@ export const AtsScoreModal: React.FC<AtsScoreModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-fadeIn">
-      <div className="bg-white border border-slate-200/90 rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl text-slate-900">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-fade-in">
+      <div className="bg-white border border-slate-200/90 rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl text-slate-900 animate-pop-in">
         {/* Header */}
         <div className="p-5 bg-slate-50/90 border-b border-slate-200/80 flex items-center justify-between">
           <div className="flex items-center gap-3">

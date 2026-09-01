@@ -272,5 +272,17 @@ export const EMPTY_CV_DATA: CVData = {
   education: [],
   skills: [],
   projects: [],
-  certifications: []
+  certifications: [],
+  coverLetter: {
+    recipientName: '',
+    recipientTitle: '',
+    companyName: '',
+    companyAddress: '',
+    date: '',
+    subject: '',
+    opening: '',
+    bodyParagraph1: '',
+    bodyParagraph2: '',
+    closing: ''
+  }
 };

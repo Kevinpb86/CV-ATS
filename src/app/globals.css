@@ -9,6 +9,20 @@
     color: #0f172a;
     font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   }
+
+  /* CRITICAL: Enforce Hand/Pointer Cursor (Jari Telunjuk 👆) on all interactive elements */
+  button,
+  [role="button"],
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"],
+  input[type="checkbox"],
+  input[type="radio"],
+  select,
+  summary,
+  a {
+    cursor: pointer !important;
+  }
 }
 
 /* ============================================================ */
@@ -44,14 +58,26 @@ textarea:focus {
   box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1) !important;
 }
 
-/* Thicker 2px outline on all Form Cards */
+/* Smooth Interactive Micro-Interactions & Hover Lift */
+button:not(:disabled),
+a,
+select {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+/* Thicker 2px outline and subtle elevation on Form Cards */
 section[aria-label="Editor Form CV"] .rounded-2xl {
   border: 2px solid #cbd5e1 !important;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 section[aria-label="Editor Form CV"] .rounded-2xl:hover {
   border-color: #94a3b8 !important;
+  box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.06);
 }
 
 /* Custom dot pattern for preview background */
@@ -88,7 +114,7 @@ section[aria-label="Editor Form CV"] .rounded-2xl:hover {
   scrollbar-width: none;
 }
 
-/* Smooth Slide and Fade Animations (KaHejo-style easing) */
+/* Smooth Slide and Fade Keyframes */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -107,12 +133,42 @@ section[aria-label="Editor Form CV"] .rounded-2xl:hover {
   }
 }
 
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .animate-fade-in {
   animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-slide-in-left {
   animation: slideInLeft 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-pop-in {
+  animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Print Overrides for 100% Exact 1-Page A4 PDF Export */

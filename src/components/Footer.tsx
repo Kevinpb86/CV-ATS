@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { TrendingUp } from 'lucide-react';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 
 export const Footer: React.FC = () => {
   return (
@@ -92,13 +92,8 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* CareerPeak Logo & Copyright */}
-          <div className="space-y-1 pt-1">
-            <div className="flex items-center gap-2 text-rose-700 font-black text-lg tracking-tight">
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-rose-600 via-red-600 to-rose-700 text-white flex items-center justify-center shadow-xs">
-                <TrendingUp size={16} />
-              </div>
-              <span>CareerPeak ATS</span>
-            </div>
+          <div className="space-y-1.5 pt-1">
+            <BrandLogo size="sm" />
             <p className="text-[11px] text-slate-600 font-semibold">
               © {new Date().getFullYear()} CareerPeak ATS. All rights reserved.
             </p>

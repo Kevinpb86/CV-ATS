@@ -46,7 +46,7 @@ export const PrintGuideModal: React.FC<PrintGuideModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-fade-in">
       {/* Modal Container */}
-      <div className="bg-white border border-slate-200 rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl text-slate-900 animate-slide-in-left sm:animate-none">
+      <div className="bg-white border border-slate-200 rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl text-slate-900 animate-pop-in">
         {/* Header with Luxury Ruby Gradient */}
         <div className="p-5 sm:p-6 bg-gradient-to-r from-slate-950 via-rose-950 to-red-950 text-white flex items-center justify-between shadow-xs">
           <div className="flex items-center gap-3.5">

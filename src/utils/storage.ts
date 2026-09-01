@@ -1,5 +1,5 @@
 import { CVData, Language } from '@/types/cv';
-import { SAMPLE_CV_DATA } from './defaultData';
+import { EMPTY_CV_DATA } from './defaultData';
 
 const STORAGE_KEY = 'careerpeak_cv_ats_data';
 const TEMPLATE_STORAGE_KEY = 'careerpeak_cv_ats_template';
@@ -7,22 +7,23 @@ const LANG_STORAGE_KEY = 'careerpeak_cv_ats_lang';
 
 export function loadSavedCVData(): CVData {
   if (typeof window === 'undefined') {
-    return SAMPLE_CV_DATA;
+    return EMPTY_CV_DATA;
   }
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
       return {
-        ...SAMPLE_CV_DATA,
+        ...EMPTY_CV_DATA,
         ...parsed,
-        personalInfo: { ...SAMPLE_CV_DATA.personalInfo, ...(parsed.personalInfo || {}) }
+        personalInfo: { ...EMPTY_CV_DATA.personalInfo, ...(parsed.personalInfo || {}) },
+        coverLetter: { ...EMPTY_CV_DATA.coverLetter, ...(parsed.coverLetter || {}) }
       };
     }
   } catch (err) {
     console.error('Error loading saved CV from localStorage:', err);
   }
-  return SAMPLE_CV_DATA;
+  return EMPTY_CV_DATA;
 }
 
 export function saveCVData(data: CVData): void {

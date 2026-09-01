@@ -67,7 +67,6 @@ export const A4PreviewContainer: React.FC<A4PreviewContainerProps> = ({
   template,
   styleConfig,
   onStyleConfigChange,
-  onPrintRequest,
   language = 'id',
   docMode = 'cv',
   onDocModeChange
@@ -76,9 +75,33 @@ export const A4PreviewContainer: React.FC<A4PreviewContainerProps> = ({
   const [isDocDropdownOpen, setIsDocDropdownOpen] = useState<boolean>(false);
   const [isFormatOpen, setIsFormatOpen] = useState<boolean>(false);
 
+  React.useEffect(() => {
+    const updateZoomForScreen = () => {
+      if (typeof window !== 'undefined') {
+        const width = window.innerWidth;
+        if (width < 450) {
+          setZoomLevel(0.42);
+        } else if (width < 640) {
+          setZoomLevel(0.52);
+        } else if (width < 1024) {
+          setZoomLevel(0.68);
+        } else {
+          setZoomLevel(0.8);
+        }
+      }
+    };
+    updateZoomForScreen();
+  }, []);
+
   const handleZoomIn = () => setZoomLevel((prev) => Math.min(prev + 0.1, 1.4));
-  const handleZoomOut = () => setZoomLevel((prev) => Math.max(prev - 0.1, 0.4));
-  const handleZoomReset = () => setZoomLevel(0.8);
+  const handleZoomOut = () => setZoomLevel((prev) => Math.max(prev - 0.1, 0.35));
+  const handleZoomReset = () => {
+    if (typeof window !== 'undefined' && window.innerWidth < 640) {
+      setZoomLevel(0.42);
+    } else {
+      setZoomLevel(0.8);
+    }
+  };
 
   const renderTemplate = () => {
     if (docMode === 'coverletter') {
@@ -145,7 +168,7 @@ export const A4PreviewContainer: React.FC<A4PreviewContainerProps> = ({
                   onClick={() => setIsDocDropdownOpen(false)}
                 />
 
-                <div className="absolute left-0 top-full mt-1.5 z-40 w-56 bg-white rounded-2xl border border-slate-200 shadow-xl p-1.5 space-y-1 animate-fade-in">
+                <div className="absolute left-0 top-full mt-1.5 z-40 w-56 bg-white rounded-2xl border border-slate-200 shadow-xl p-1.5 space-y-1 animate-pop-in">
                   <button
                     type="button"
                     onClick={() => {
@@ -222,7 +245,7 @@ export const A4PreviewContainer: React.FC<A4PreviewContainerProps> = ({
                   onClick={() => setIsFormatOpen(false)}
                 />
 
-                <div className="absolute left-0 top-full mt-2 z-40 w-76 sm:w-80 bg-white rounded-2xl border border-slate-200 shadow-2xl p-4 space-y-3.5 animate-fade-in">
+                <div className="absolute left-0 top-full mt-2 z-40 w-76 sm:w-80 bg-white rounded-2xl border border-slate-200 shadow-2xl p-4 space-y-3.5 animate-pop-in">
                   <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
                     <span className="text-[11px] font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
                       <SlidersHorizontal size={13} className="text-rose-600" />
@@ -385,7 +408,7 @@ export const A4PreviewContainer: React.FC<A4PreviewContainerProps> = ({
       </div>
 
       {/* A4 Sheet Viewport Container */}
-      <div className="p-4 sm:p-6 lg:p-8 flex justify-center bg-slate-200/50 bg-dot-pattern min-h-[900px] overflow-auto print:p-0 print:m-0 print:bg-white print:overflow-visible print:min-h-0">
+      <div className="p-2 sm:p-6 lg:p-8 flex justify-center bg-slate-200/50 bg-dot-pattern min-h-[420px] sm:min-h-[900px] overflow-x-auto print:p-0 print:m-0 print:bg-white print:overflow-visible print:min-h-0">
         <div
           className="transition-transform origin-top duration-200 ease-out print:transform-none print:m-0 print:p-0 print:border-none print:shadow-none"
           style={{ transform: `scale(${zoomLevel})` }}

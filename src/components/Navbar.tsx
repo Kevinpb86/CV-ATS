@@ -18,6 +18,7 @@ import {
   Briefcase
 } from 'lucide-react';
 import { JobMatcherModal } from '@/components/ats-checker/JobMatcherModal';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 
 interface NavbarProps {
   template: CVTemplateType;
@@ -47,12 +48,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   onToggleSidebar
 }) => {
   const [isJobMatcherOpen, setIsJobMatcherOpen] = useState<boolean>(false);
-
-  const getScoreColor = (score: number) => {
-    if (score >= 85) return 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100/90';
-    if (score >= 70) return 'bg-amber-50 text-amber-700 border-amber-300 hover:bg-amber-100/90';
-    return 'bg-rose-50 text-rose-700 border-rose-300 hover:bg-rose-100/90';
-  };
 
   const templateOptions: {
     id: CVTemplateType;
@@ -112,87 +107,72 @@ export const Navbar: React.FC<NavbarProps> = ({
           isSidebarOpen ? 'lg:pl-72' : 'pl-0'
         }`}
       >
-        <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-          {/* Left: 3-Lines Button (Hamburger Menu) + Logo & Brand Text */}
-          <div className="flex items-center gap-3.5 shrink-0">
-            {/* Tombol Tiga Garis (Toggle Sidebar) di Sebelah Kiri Logo */}
+        <div className="max-w-[1720px] mx-auto px-2.5 sm:px-4 lg:px-6 py-2.5 sm:py-3.5 flex items-center justify-between gap-2">
+          {/* Left Brand Area */}
+          <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
+            {/* Hamburger Push Drawer Toggle Button */}
             <button
               type="button"
               onClick={onToggleSidebar}
-              className={`flex items-center justify-center w-11 h-11 rounded-2xl border transition-all shadow-2xs active:scale-95 group shrink-0 cursor-pointer ${
+              className={`w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center transition-all shadow-2xs border cursor-pointer group shrink-0 ${
                 isSidebarOpen
-                  ? 'bg-rose-600 text-white border-rose-600 shadow-rose-600/30'
-                  : 'bg-gradient-to-br from-rose-50/90 to-red-50/90 hover:from-rose-100 hover:to-red-100 text-slate-800 border-rose-200/90'
+                  ? 'bg-rose-600 border-rose-600 text-white shadow-rose-600/30'
+                  : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200/90'
               }`}
-              title={isSidebarOpen ? 'Tutup Sidebar' : 'Buka Sidebar'}
+              title="Buka Menu Sidebar (KaHejo Layout)"
+              aria-label="Toggle Sidebar Menu"
             >
               <Menu
-                size={22}
+                size={19}
                 className={`transition-transform ${
                   isSidebarOpen ? 'text-white rotate-90' : 'text-rose-600 group-hover:scale-110'
                 }`}
               />
             </button>
 
-            {/* Logo Icon */}
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-600 via-red-600 to-rose-700 flex items-center justify-center shadow-md shadow-rose-600/30 text-white font-black text-xl shrink-0">
-              <TrendingUp size={24} />
-            </div>
-
-            {/* Brand Name & Tagline */}
-            <div>
-              <div className="flex items-center gap-2.5">
-                <span className="font-black text-lg sm:text-xl tracking-tight text-slate-900">
-                  Career<span className="bg-gradient-to-r from-rose-600 to-red-600 bg-clip-text text-transparent">Peak</span> ATS
-                </span>
-                <span className="px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider rounded-full bg-gradient-to-r from-rose-50 to-red-50 text-rose-700 border border-rose-200/80 shadow-2xs">
-                  PRO EDITION
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 font-semibold hidden sm:block">
-                {language === 'en'
-                  ? 'Premium 100% ATS Compliant Resume Generator'
-                  : 'Generator Resume Premium 100% ATS Compliant'}
-              </p>
-            </div>
+            {/* Brand Logo Component */}
+            <BrandLogo size="md" showBadge={true} />
           </div>
 
           {/* Right CTA Area */}
-          <div className="flex items-center gap-3 shrink-0">
-            {/* Active Template Badge Pill */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* Active Template Badge Pill (Desktop Only - Sized & Styled identically to ATS Score Card) */}
             <button
               type="button"
               onClick={onToggleSidebar}
-              className="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-rose-50/70 hover:bg-rose-100 text-slate-700 border border-rose-200/70 text-xs font-extrabold shadow-2xs transition cursor-pointer"
+              className="hidden lg:flex items-center gap-2 px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl bg-rose-50/80 hover:bg-rose-100/90 text-slate-800 border border-rose-200/90 text-xs sm:text-sm font-extrabold shadow-2xs transition cursor-pointer"
               title="Klik untuk membuka pilihan template CV di sidebar"
             >
-              <Layers size={15} className="text-rose-600" />
-              <span>Template: <strong className="text-rose-700 font-black">{activeTemplateObj.label}</strong></span>
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse ml-0.5"></span>
+              <Layers size={16} className="text-rose-600 shrink-0" />
+              <span>Template: <strong className="text-rose-600 font-black">{activeTemplateObj.label}</strong></span>
+              <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse ml-0.5"></span>
             </button>
 
-            {/* ATS Score Indicator Button */}
+            {/* ATS Score Indicator Button (Harmonized with Ruby/Rose Theme & Identical Size) */}
             <button
               type="button"
               onClick={onOpenAtsModal}
-              className={`flex items-center gap-2 px-4 py-2 rounded-2xl border text-xs sm:text-sm font-extrabold transition shadow-2xs cursor-pointer ${getScoreColor(
-                atsAnalysis.score
-              )}`}
+              className="flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl bg-rose-50/80 hover:bg-rose-100/90 text-slate-800 border border-rose-200/90 text-xs sm:text-sm font-extrabold transition shadow-2xs cursor-pointer shrink-0"
               title="Klik untuk melihat evaluasi skor ATS lengkap"
             >
-              <Sparkles size={16} className="animate-pulse" />
-              <span>{language === 'en' ? 'ATS Score:' : 'Skor ATS:'} {atsAnalysis.score}%</span>
+              <Sparkles size={16} className="animate-pulse text-rose-600 shrink-0" />
+              <span>
+                <span className="hidden sm:inline">{language === 'en' ? 'ATS Score: ' : 'Skor ATS: '}</span>
+                <strong className="text-rose-600 font-black">{atsAnalysis.score}%</strong>
+              </span>
             </button>
 
             {/* Download PDF Button */}
             <button
               type="button"
               onClick={onPrint}
-              className="flex items-center gap-2 bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 hover:from-rose-700 hover:to-red-700 text-white text-xs sm:text-sm font-black px-4 sm:px-5 py-2.5 rounded-2xl shadow-md shadow-rose-600/30 transition active:scale-95 tracking-wide cursor-pointer"
+              className="flex items-center gap-1.5 sm:gap-2 bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 hover:from-rose-700 hover:to-red-700 text-white text-xs sm:text-sm font-black px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl shadow-md shadow-rose-600/30 transition active:scale-95 tracking-wide cursor-pointer shrink-0"
               title="Cetak & Simpan Dokumen PDF"
             >
-              <Printer size={17} />
-              <span>Download PDF</span>
+              <Printer size={16} className="shrink-0" />
+              <span>
+                <span className="hidden sm:inline">Download </span>PDF
+              </span>
             </button>
           </div>
         </div>
@@ -227,25 +207,13 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="flex flex-col h-full overflow-y-auto px-4 py-5 space-y-5">
           {/* Brand Logo Header */}
           <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 via-red-600 to-rose-700 flex items-center justify-center text-white font-bold shadow-md shadow-rose-600/30">
-                <TrendingUp size={20} />
-              </div>
-              <div>
-                <h3 className="font-black text-base tracking-tight text-slate-900 leading-none">
-                  Career<span className="text-rose-600">Peak</span>
-                </h3>
-                <span className="text-[10px] text-rose-600 font-extrabold uppercase tracking-wider block mt-1">
-                  ATS-COMPLIANT
-                </span>
-              </div>
-            </div>
+            <BrandLogo size="md" showBadge={false} subtitle="ATS-COMPLIANT" />
 
             {/* Close Button */}
             <button
               type="button"
               onClick={onToggleSidebar}
-              className="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 transition cursor-pointer"
+              className="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 transition cursor-pointer shrink-0"
               title="Tutup Sidebar"
             >
               <X size={17} />

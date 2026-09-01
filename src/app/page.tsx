@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { CVData, CVTemplateType, CVStyleConfig, Language } from '@/types/cv';
-import { SAMPLE_CV_DATA } from '@/utils/defaultData';
+import { EMPTY_CV_DATA } from '@/utils/defaultData';
 import { analyzeAtsCompliance } from '@/utils/atsAnalyzer';
 import {
   loadSavedCVData,
@@ -19,12 +19,15 @@ import { AtsScoreModal } from '@/components/ats-checker/AtsScoreModal';
 import { PrintGuideModal } from '@/components/preview/PrintGuideModal';
 import { Footer } from '@/components/Footer';
 
+import { Edit3, Eye, FileText } from 'lucide-react';
+
 export default function HomePage() {
-  const [cvData, setCvData] = useState<CVData>(SAMPLE_CV_DATA);
+  const [cvData, setCvData] = useState<CVData>(EMPTY_CV_DATA);
   const [template, setTemplate] = useState<CVTemplateType>('harvard');
   const [language, setLanguage] = useState<Language>('id');
   const [docMode, setDocMode] = useState<'cv' | 'coverletter'>('cv');
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
+  const [mobileTab, setMobileTab] = useState<'editor' | 'preview'>('editor');
   const [styleConfig, setStyleConfig] = useState<CVStyleConfig>({
     fontFamily: 'Arial',
     fontSize: 'small',
@@ -49,25 +52,29 @@ export default function HomePage() {
 
   // Save to localStorage on change
   useEffect(() => {
-    if (!isMounted) return;
-    saveCVData(cvData);
+    if (isMounted) {
+      saveCVData(cvData);
+    }
   }, [cvData, isMounted]);
 
   useEffect(() => {
-    if (!isMounted) return;
-    saveSelectedTemplate(template);
+    if (isMounted) {
+      saveSelectedTemplate(template);
+    }
   }, [template, isMounted]);
 
   useEffect(() => {
-    if (!isMounted) return;
-    saveSelectedLanguage(language);
+    if (isMounted) {
+      saveSelectedLanguage(language);
+    }
   }, [language, isMounted]);
 
-  // Real-time ATS analysis
+  // Compute live ATS score analysis
   const atsAnalysis = useMemo(() => {
     return analyzeAtsCompliance(cvData);
   }, [cvData]);
 
+  // Print PDF handling
   const handlePrintRequest = () => {
     setIsPrintGuideOpen(true);
   };
@@ -78,18 +85,19 @@ export default function HomePage() {
     }, 150);
   };
 
+  // Add matched skills from JobMatcherModal
   const handleAddSkillsFromMatcher = (newSkills: string[]) => {
-    if (newSkills.length === 0) return;
     setCvData((prev) => {
       const existingSkills = [...prev.skills];
       if (existingSkills.length > 0) {
         const firstCat = { ...existingSkills[0] };
-        firstCat.items = Array.from(new Set([...firstCat.items, ...newSkills]));
+        const combined = Array.from(new Set([...firstCat.items, ...newSkills]));
+        firstCat.items = combined;
         existingSkills[0] = firstCat;
       } else {
         existingSkills.push({
-          id: `skill-${Date.now()}`,
-          category: 'Keahlian Teknis / Job Match',
+          id: 'skill-new',
+          category: language === 'en' ? 'Core Competencies' : 'Keahlian Utama',
           items: newSkills
         });
       }
@@ -120,18 +128,52 @@ export default function HomePage() {
           isSidebarOpen ? 'lg:pl-72' : 'pl-0'
         }`}
       >
+        {/* Mobile Segmented View Switcher (Visible only on screens < lg) */}
+        <div className="lg:hidden px-3 pt-3">
+          <div className="flex items-center p-1 bg-slate-200/90 rounded-2xl border border-slate-300 shadow-2xs">
+            <button
+              type="button"
+              onClick={() => setMobileTab('editor')}
+              className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-black transition cursor-pointer ${
+                mobileTab === 'editor'
+                  ? 'bg-white text-rose-600 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-950'
+              }`}
+            >
+              <Edit3 size={15} />
+              <span>1. Isi Formulir</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileTab('preview')}
+              className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-black transition cursor-pointer ${
+                mobileTab === 'preview'
+                  ? 'bg-white text-rose-600 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-950'
+              }`}
+            >
+              <Eye size={15} />
+              <span>2. Pratinjau A4 ({atsAnalysis.score}%)</span>
+            </button>
+          </div>
+        </div>
+
         <main className="max-w-[1720px] w-full mx-auto px-3 sm:px-4 lg:px-6 pt-3 sm:pt-4 pb-0 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Left Column: Form Editor (6 cols on lg = 50%) */}
+          {/* Left Column: Form Editor (Visible on desktop or when mobileTab === 'editor') */}
           <section
-            className="lg:col-span-6 xl:col-span-6 flex flex-col"
+            className={`lg:col-span-6 xl:col-span-6 flex-col ${
+              mobileTab === 'editor' ? 'flex' : 'hidden lg:flex'
+            }`}
             aria-label="Editor Form CV"
           >
             <EditorSidebar data={cvData} onChange={setCvData} language={language} />
           </section>
 
-          {/* Right Column: Live A4 Preview (6 cols on lg = 50%) */}
+          {/* Right Column: Live A4 Preview (Visible on desktop or when mobileTab === 'preview') */}
           <section
-            className="lg:col-span-6 xl:col-span-6 flex flex-col"
+            className={`lg:col-span-6 xl:col-span-6 flex-col ${
+              mobileTab === 'preview' ? 'flex' : 'hidden lg:flex'
+            }`}
             aria-label="Pratinjau Lembar A4"
           >
             <A4PreviewContainer
@@ -146,6 +188,36 @@ export default function HomePage() {
             />
           </section>
         </main>
+
+        {/* Floating Quick Action Button on Mobile (When editing form) */}
+        {mobileTab === 'editor' && (
+          <button
+            type="button"
+            onClick={() => {
+              setMobileTab('preview');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="lg:hidden fixed bottom-5 right-4 z-40 flex items-center gap-2 px-4 py-3 bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 hover:from-rose-700 hover:to-red-700 text-white rounded-2xl shadow-xl shadow-rose-600/40 text-xs font-black active:scale-95 transition cursor-pointer"
+          >
+            <Eye size={16} />
+            <span>Lihat Hasil CV</span>
+          </button>
+        )}
+
+        {/* Floating Quick Action Button on Mobile (When previewing CV) */}
+        {mobileTab === 'preview' && (
+          <button
+            type="button"
+            onClick={() => {
+              setMobileTab('editor');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="lg:hidden fixed bottom-5 right-4 z-40 flex items-center gap-2 px-4 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl shadow-xl shadow-slate-900/40 text-xs font-black active:scale-95 transition cursor-pointer"
+          >
+            <Edit3 size={16} />
+            <span>Kembali Edit Form</span>
+          </button>
+        )}
 
         {/* Footer */}
         <Footer />

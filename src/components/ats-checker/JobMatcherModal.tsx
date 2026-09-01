@@ -86,7 +86,7 @@ export const JobMatcherModal: React.FC<JobMatcherModalProps> = ({
       />
 
       {/* Modal Card */}
-      <div className="relative bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden border border-slate-200 z-10 my-8">
+      <div className="relative bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden border border-slate-200 z-10 my-8 animate-pop-in">
         {/* Header */}
         <div className="px-6 py-5 bg-gradient-to-r from-slate-950 via-rose-950 to-red-950 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
