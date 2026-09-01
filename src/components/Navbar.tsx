@@ -12,8 +12,6 @@ import {
   Check,
   Globe,
   Target,
-  FileCheck,
-  FileText,
   Award,
   Cpu,
   Feather,

@@ -16,15 +16,12 @@ import {
   Code,
   FolderGit2,
   Award,
-  Download,
-  Upload,
   RefreshCw,
   RotateCcw,
   ChevronLeft,
   ChevronRight,
   FileText
 } from 'lucide-react';
-import { exportCVToJSON, importCVFromJSON } from '@/utils/storage';
 import { SAMPLE_CV_DATA, SAMPLE_CV_DATA_EN, EMPTY_CV_DATA } from '@/utils/defaultData';
 import { getTranslation } from '@/utils/translations';
 
@@ -38,13 +35,16 @@ type TabType = 'personal' | 'experience' | 'education' | 'skills' | 'projects' |
 
 export const EditorSidebar: React.FC<EditorSidebarProps> = ({ data, onChange, language }) => {
   const [activeTab, setActiveTab] = useState<TabType>('personal');
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const t = getTranslation(language);
 
   const tabs: { id: TabType; label: string; icon: React.ReactNode; count?: number }[] = [
-    { id: 'personal', label: t.tabPersonal, icon: <User size={14} /> },
+    {
+      id: 'personal',
+      label: t.tabPersonal,
+      icon: <User size={14} />
+    },
     {
       id: 'experience',
       label: t.tabExperience,
@@ -103,27 +103,10 @@ export const EditorSidebar: React.FC<EditorSidebarProps> = ({ data, onChange, la
   const handleClear = () => {
     const confirmMsg = language === 'en'
       ? 'Clear all resume fields?'
-      : 'Kosongkan semua isian CV? Tindakan ini tidak dapat dibatalkan jika belum diekspor ke JSON.';
+      : 'Kosongkan semua isian CV? Tindakan ini tidak dapat dibatalkan.';
     if (confirm(confirmMsg)) {
       onChange(EMPTY_CV_DATA);
     }
-  };
-
-  const handleExportJSON = () => {
-    exportCVToJSON(data);
-  };
-
-  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const importedData = await importCVFromJSON(file);
-      onChange(importedData);
-      alert(language === 'en' ? 'CV Data imported successfully!' : 'Data CV berhasil diimpor!');
-    } catch (err: any) {
-      alert(`Import error: ${err.message || 'Invalid file'}`);
-    }
-    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   return (
