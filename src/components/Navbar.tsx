@@ -309,6 +309,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 type="button"
                 onClick={() => {
                   setIsJobMatcherOpen(true);
+                  if (isSidebarOpen) onToggleSidebar();
                 }}
                 className="w-full p-2.5 rounded-xl hover:bg-slate-50 text-slate-700 hover:text-slate-900 transition-all text-left flex items-center justify-between cursor-pointer group"
               >
@@ -328,19 +329,20 @@ export const Navbar: React.FC<NavbarProps> = ({
                 type="button"
                 onClick={() => {
                   onOpenAtsModal();
+                  if (isSidebarOpen) onToggleSidebar();
                 }}
                 className="w-full p-2.5 rounded-xl hover:bg-slate-50 text-slate-700 hover:text-slate-900 transition-all text-left flex items-center justify-between cursor-pointer group"
               >
                 <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-emerald-50 text-slate-600 group-hover:text-emerald-600 flex items-center justify-center shrink-0">
-                    <Sparkles size={16} />
+                  <div className="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-rose-50 text-slate-600 group-hover:text-rose-600 flex items-center justify-center shrink-0">
+                    <Sparkles size={16} className="text-rose-600" />
                   </div>
                   <div>
                     <p className="text-xs font-bold leading-tight text-slate-800">Audit & Skor ATS</p>
                     <p className="text-[10px] text-slate-400">Evaluasi kelengkapan berkas</p>
                   </div>
                 </div>
-                <span className="text-[10px] text-emerald-600 font-black">Audit →</span>
+                <span className="text-[10px] text-rose-600 font-black">Audit →</span>
               </button>
             </div>
           </div>
@@ -387,6 +389,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={() => {
               onPrint();
+              if (isSidebarOpen) onToggleSidebar();
             }}
             className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 hover:from-rose-700 hover:to-red-700 text-white text-xs font-black shadow-md shadow-rose-600/30 transition flex items-center justify-center gap-2 active:scale-98 cursor-pointer"
           >
