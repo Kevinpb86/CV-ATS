@@ -79,8 +79,8 @@ export const AtsScoreModal: React.FC<AtsScoreModalProps> = ({
                   <span className="font-extrabold text-lg text-slate-900">
                     Skor Kepatuhan ATS
                   </span>
-                  <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${getGradeBadge(analysis.grade)}`}>
-                    {analysis.grade}
+                  <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${getGradeBadge(analysis.grade || 'Good')}`}>
+                    {analysis.grade || 'Good'}
                   </span>
                 </div>
                 <p className="text-xs text-slate-600 mt-1 font-medium leading-relaxed">

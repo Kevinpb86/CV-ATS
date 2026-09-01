@@ -8,6 +8,7 @@ import { EducationForm } from './EducationForm';
 import { SkillsForm } from './SkillsForm';
 import { ProjectsForm } from './ProjectsForm';
 import { CertificationsForm } from './CertificationsForm';
+import { CoverLetterForm } from './CoverLetterForm';
 import {
   User,
   Briefcase,
@@ -20,7 +21,8 @@ import {
   RefreshCw,
   RotateCcw,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  FileText
 } from 'lucide-react';
 import { exportCVToJSON, importCVFromJSON } from '@/utils/storage';
 import { SAMPLE_CV_DATA, SAMPLE_CV_DATA_EN, EMPTY_CV_DATA } from '@/utils/defaultData';
@@ -32,7 +34,7 @@ interface EditorSidebarProps {
   language: Language;
 }
 
-type TabType = 'personal' | 'experience' | 'education' | 'skills' | 'projects' | 'certifications';
+type TabType = 'personal' | 'experience' | 'education' | 'skills' | 'projects' | 'certifications' | 'coverletter';
 
 export const EditorSidebar: React.FC<EditorSidebarProps> = ({ data, onChange, language }) => {
   const [activeTab, setActiveTab] = useState<TabType>('personal');
@@ -72,6 +74,11 @@ export const EditorSidebar: React.FC<EditorSidebarProps> = ({ data, onChange, la
       label: t.tabCertifications,
       icon: <Award size={14} />,
       count: data.certifications.length
+    },
+    {
+      id: 'coverletter',
+      label: language === 'en' ? 'Cover Letter' : 'Surat Lamaran',
+      icon: <FileText size={14} />
     }
   ];
 
@@ -120,12 +127,12 @@ export const EditorSidebar: React.FC<EditorSidebarProps> = ({ data, onChange, la
   };
 
   return (
-    <div className="flex flex-col bg-white border border-slate-200/80 rounded-3xl overflow-hidden shadow-xl shadow-slate-200/40">
+    <div className="flex flex-col bg-white border-2 border-slate-300 rounded-3xl overflow-hidden shadow-xl shadow-slate-200/40">
       {/* Top Header Controls */}
       <div className="px-4 py-3 bg-slate-50/90 border-b border-slate-200/80 flex items-center justify-between gap-3 select-none">
         <div className="flex items-center gap-2 shrink-0">
-          <span className="w-2.5 h-2.5 rounded-full bg-indigo-600 animate-pulse"></span>
-          <h2 className="text-xs font-extrabold uppercase tracking-widest text-slate-800">
+          <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-rose-600 to-red-600 animate-pulse"></span>
+          <h2 className="text-xs font-black uppercase tracking-widest text-slate-800">
             {t.navTitle}
           </h2>
         </div>
@@ -135,57 +142,32 @@ export const EditorSidebar: React.FC<EditorSidebarProps> = ({ data, onChange, la
           <button
             type="button"
             onClick={handleLoadSample}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-2xs font-bold text-[10px] transition"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200/80 shadow-2xs font-extrabold text-xs transition"
             title={t.btnSample}
           >
-            <RefreshCw size={11} className="text-indigo-600" />
+            <RefreshCw size={14} className="text-rose-600" />
             <span className="hidden sm:inline">{t.btnSample}</span>
           </button>
+
           <button
             type="button"
             onClick={handleClear}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 shadow-2xs font-bold text-[10px] transition"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 shadow-2xs font-extrabold text-xs transition"
             title={t.btnReset}
           >
-            <RotateCcw size={11} />
+            <RotateCcw size={14} />
             <span className="hidden sm:inline">{t.btnReset}</span>
-          </button>
-
-          <input
-            type="file"
-            ref={fileInputRef}
-            onChange={handleImportFile}
-            accept=".json,application/json"
-            className="hidden"
-          />
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-2xs font-bold text-[10px] transition"
-            title={t.btnImport}
-          >
-            <Upload size={11} className="text-indigo-600" />
-            <span className="hidden sm:inline">{t.btnImport}</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleExportJSON}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-extrabold text-[10px] transition shadow-2xs"
-            title={t.btnBackup}
-          >
-            <Download size={11} />
-            <span className="hidden sm:inline">{t.btnBackup}</span>
           </button>
         </div>
       </div>
 
-      {/* Horizontal Tab Navigation Bar with Smooth Scroll Arrows */}
+      {/* Horizontal Tab Navigation Bar */}
       <div className="px-2 py-2 bg-slate-50/50 border-b border-slate-200/80 flex items-center gap-1.5 relative select-none">
         {/* Scroll Left Button */}
         <button
           type="button"
           onClick={() => handleScroll('left')}
-          className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-indigo-600 hover:border-indigo-300 shadow-2xs shrink-0 transition"
+          className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-rose-600 hover:border-rose-300 shadow-2xs shrink-0 transition"
           title="Scroll Left"
         >
           <ChevronLeft size={14} />
@@ -204,13 +186,13 @@ export const EditorSidebar: React.FC<EditorSidebarProps> = ({ data, onChange, la
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`whitespace-nowrap flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
+                className={`whitespace-nowrap flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs transition-all shrink-0 ${
                   isActive
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
-                    : 'bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-200/80 shadow-2xs'
+                    ? 'bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 text-white font-black shadow-md shadow-rose-600/25 tracking-wide'
+                    : 'bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200/80 shadow-2xs font-extrabold'
                 }`}
               >
-                <span className={isActive ? 'text-white' : 'text-indigo-600'}>
+                <span className={isActive ? 'text-white' : 'text-rose-600'}>
                   {tab.icon}
                 </span>
                 <span>{tab.label}</span>
@@ -232,14 +214,14 @@ export const EditorSidebar: React.FC<EditorSidebarProps> = ({ data, onChange, la
         <button
           type="button"
           onClick={() => handleScroll('right')}
-          className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-indigo-600 hover:border-indigo-300 shadow-2xs shrink-0 transition"
+          className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-rose-600 hover:border-rose-300 shadow-2xs shrink-0 transition"
           title="Scroll Right"
         >
           <ChevronRight size={14} />
         </button>
       </div>
 
-      {/* Main Form Content Area - Natural Flow (No separate inner scrollbar) */}
+      {/* Main Form Content Area */}
       <div className="p-4 sm:p-5 bg-white">
         {activeTab === 'personal' && (
           <PersonalInfoForm
@@ -287,6 +269,14 @@ export const EditorSidebar: React.FC<EditorSidebarProps> = ({ data, onChange, la
           <CertificationsForm
             certifications={data.certifications}
             onChange={(certifications) => onChange({ ...data, certifications })}
+            language={language}
+          />
+        )}
+
+        {activeTab === 'coverletter' && (
+          <CoverLetterForm
+            data={data.coverLetter}
+            onChange={(coverLetter) => onChange({ ...data, coverLetter })}
             language={language}
           />
         )}

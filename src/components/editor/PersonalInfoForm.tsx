@@ -2,7 +2,7 @@
 
 import React, { useRef } from 'react';
 import { PersonalInfo, Language } from '@/types/cv';
-import { User, Mail, Phone, MapPin, Link2, Globe, Code2, Briefcase, Sparkles, Clock, Camera, Trash2, Upload, Image as ImageIcon, FileText } from 'lucide-react';
+import { User, Mail, Phone, MapPin, Link2, Globe, Code2, Briefcase, Sparkles, Clock, Camera, Trash2, Upload, Image as ImageIcon, FileText, QrCode } from 'lucide-react';
 import { getTranslation } from '@/utils/translations';
 
 interface PersonalInfoFormProps {
@@ -23,7 +23,7 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
   const photoInputRef = useRef<HTMLInputElement>(null);
   const t = getTranslation(language);
 
-  const handleChange = (field: keyof PersonalInfo, value: string) => {
+  const handleChange = (field: keyof PersonalInfo, value: any) => {
     onChange({
       ...data,
       [field]: value
@@ -59,22 +59,21 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
 
   return (
     <div className="space-y-5">
-      {/* Section 0: Pasfoto / Foto Profil (Opsional) */}
+      {/* Section 0: Pasfoto / Foto Profil & QR Code */}
       <div className="p-4 sm:p-5 bg-white border border-slate-300 rounded-2xl shadow-xs space-y-4 hover:border-slate-400 transition-all">
         <div className="flex items-center justify-between pb-2.5 border-b border-slate-200">
           <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-2">
-            <span className="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 border border-slate-300 flex items-center justify-center shadow-2xs font-bold">
+            <span className="w-6 h-6 rounded-lg bg-gradient-to-br from-rose-50 to-red-50 text-rose-600 border border-slate-300 flex items-center justify-center shadow-2xs font-bold">
               <Camera size={13} />
             </span>
-            <span>{t.photoTitle}</span>
+            <span>{t.photoTitle} & QR Code</span>
           </h4>
-          <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-slate-300 px-2.5 py-0.5 rounded-full">
+          <span className="text-[10px] font-bold text-rose-700 bg-rose-50 border border-slate-300 px-2.5 py-0.5 rounded-full">
             {t.photoOptional}
           </span>
         </div>
 
         <div className="flex flex-col sm:flex-row items-center gap-4">
-          {/* Photo Preview Circle / Box */}
           <div className="relative group shrink-0">
             {data.photoUrl ? (
               <div className="w-20 h-24 rounded-xl border-2 border-slate-300 shadow-2xs overflow-hidden bg-slate-50 relative">
@@ -93,8 +92,7 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
             )}
           </div>
 
-          {/* Upload Controls & Information */}
-          <div className="flex-1 space-y-2 text-center sm:text-left">
+          <div className="flex-1 space-y-3 text-center sm:text-left w-full">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
               <input
                 type="file"
@@ -106,7 +104,7 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
               <button
                 type="button"
                 onClick={() => photoInputRef.current?.click()}
-                className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-md shadow-indigo-600/20 transition active:scale-98"
+                className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-black bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 hover:from-rose-700 hover:to-red-700 text-white rounded-xl shadow-md shadow-rose-600/25 transition active:scale-98"
               >
                 <Upload size={13} />
                 <span>{data.photoUrl ? t.btnChangePhoto : t.btnUploadPhoto}</span>
@@ -124,9 +122,31 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
               )}
             </div>
 
-            <p className="text-[11px] text-slate-500 font-medium leading-relaxed">
-              {t.photoTip}
-            </p>
+            {/* QR Code Option */}
+            <div className="pt-2 border-t border-slate-100 space-y-2">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={data.showQrCode ?? true}
+                  onChange={(e) => handleChange('showQrCode', e.target.checked)}
+                  className="rounded border-slate-300 text-rose-600 focus:ring-rose-600"
+                />
+                <span className="text-xs font-extrabold text-slate-800 flex items-center gap-1">
+                  <QrCode size={13} className="text-rose-600" />
+                  <span>{language === 'en' ? 'Render QR Code on CV Header' : 'Tampilkan QR Code Portofolio di Header CV'}</span>
+                </span>
+              </label>
+
+              {data.showQrCode && (
+                <input
+                  type="text"
+                  value={data.qrCodeUrl || ''}
+                  onChange={(e) => handleChange('qrCodeUrl', e.target.value)}
+                  placeholder={language === 'en' ? 'QR Target URL (e.g. linkedin.com/in/username)' : 'Link QR Code (misal: linkedin.com/in/username)'}
+                  className="w-full px-3 py-2 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
+                />
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -135,12 +155,12 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
       <div className="p-4 sm:p-5 bg-white border border-slate-300 rounded-2xl shadow-xs space-y-4 hover:border-slate-400 transition-all">
         <div className="flex items-center justify-between pb-2.5 border-b border-slate-200">
           <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-2">
-            <span className="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 border border-slate-300 flex items-center justify-center shadow-2xs font-bold">
+            <span className="w-6 h-6 rounded-lg bg-gradient-to-br from-rose-50 to-red-50 text-rose-600 border border-slate-300 flex items-center justify-center shadow-2xs font-bold">
               <User size={13} />
             </span>
             <span>{t.mainIdentity}</span>
           </h4>
-          <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-slate-300 px-2.5 py-0.5 rounded-full">
+          <span className="text-[10px] font-bold text-rose-700 bg-rose-50 border border-slate-300 px-2.5 py-0.5 rounded-full">
             {t.essentialAts}
           </span>
         </div>
@@ -153,7 +173,7 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
             </label>
             <div className="relative group">
               <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none">
-                <span className="w-6 h-6 rounded-md bg-indigo-50 text-indigo-600 border border-slate-300 flex items-center justify-center group-focus-within:bg-indigo-600 group-focus-within:text-white transition-all shadow-2xs">
+                <span className="w-6 h-6 rounded-md bg-rose-50 text-rose-600 border border-slate-300 flex items-center justify-center group-focus-within:bg-gradient-to-r group-focus-within:from-rose-600 group-focus-within:to-red-600 group-focus-within:text-white transition-all shadow-2xs">
                   <User size={12} />
                 </span>
               </div>
@@ -162,7 +182,7 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
                 value={data.fullName}
                 onChange={(e) => handleChange('fullName', e.target.value)}
                 placeholder={language === 'en' ? 'e.g. Ryan Pratama, B.S.' : 'misal: Rian Pratama, S.Kom.'}
-                className="w-full pl-10 pr-3.5 py-2.5 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+                className="w-full pl-10 pr-3.5 py-2.5 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
               />
             </div>
           </div>
@@ -174,7 +194,7 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
             </label>
             <div className="relative group">
               <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none">
-                <span className="w-6 h-6 rounded-md bg-violet-50 text-violet-600 border border-slate-300 flex items-center justify-center group-focus-within:bg-violet-600 group-focus-within:text-white transition-all shadow-2xs">
+                <span className="w-6 h-6 rounded-md bg-red-50 text-red-600 border border-slate-300 flex items-center justify-center group-focus-within:bg-gradient-to-r group-focus-within:from-rose-600 group-focus-within:to-red-600 group-focus-within:text-white transition-all shadow-2xs">
                   <Briefcase size={12} />
                 </span>
               </div>
@@ -183,14 +203,14 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
                 value={data.jobTitle}
                 onChange={(e) => handleChange('jobTitle', e.target.value)}
                 placeholder={language === 'en' ? 'e.g. Senior Full Stack Engineer' : 'misal: Senior Full Stack Engineer'}
-                className="w-full pl-10 pr-3.5 py-2.5 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-violet-600 focus:ring-4 focus:ring-violet-600/10 shadow-2xs transition-all"
+                className="w-full pl-10 pr-3.5 py-2.5 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
               />
             </div>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-          {/* Headline / Sub-judul Singkat */}
+          {/* Headline */}
           <div>
             <label className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5">
               <span className="whitespace-nowrap">{t.headline}</span>
@@ -212,7 +232,7 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
             </div>
           </div>
 
-          {/* Status Ketersediaan / Notice Period */}
+          {/* Status Ketersediaan */}
           <div>
             <label className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5">
               <span className="whitespace-nowrap">{t.noticePeriod}</span>
@@ -258,7 +278,7 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
             </label>
             <div className="relative group">
               <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none">
-                <span className="w-6 h-6 rounded-md bg-sky-50 text-sky-600 border border-slate-300 flex items-center justify-center group-focus-within:bg-sky-600 group-focus-within:text-white transition-all shadow-2xs">
+                <span className="w-6 h-6 rounded-md bg-rose-50 text-rose-600 border border-slate-300 flex items-center justify-center group-focus-within:bg-gradient-to-r group-focus-within:from-rose-600 group-focus-within:to-red-600 group-focus-within:text-white transition-all shadow-2xs">
                   <Mail size={12} />
                 </span>
               </div>
@@ -267,7 +287,7 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
                 value={data.email}
                 onChange={(e) => handleChange('email', e.target.value)}
                 placeholder="misal: rian.pratama@email.com"
-                className="w-full pl-10 pr-3.5 py-2.5 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-sky-600 focus:ring-4 focus:ring-sky-600/10 shadow-2xs transition-all"
+                className="w-full pl-10 pr-3.5 py-2.5 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
               />
             </div>
           </div>
@@ -301,7 +321,7 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
           </label>
           <div className="relative group">
             <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none">
-              <span className="w-6 h-6 rounded-md bg-rose-50 text-rose-600 border border-slate-300 flex items-center justify-center group-focus-within:bg-rose-500 group-focus-within:text-white transition-all shadow-2xs">
+              <span className="w-6 h-6 rounded-md bg-rose-50 text-rose-600 border border-slate-300 flex items-center justify-center group-focus-within:bg-gradient-to-r group-focus-within:from-rose-600 group-focus-within:to-red-600 group-focus-within:text-white transition-all shadow-2xs">
                 <MapPin size={12} />
               </span>
             </div>
@@ -310,7 +330,7 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
               value={data.location}
               onChange={(e) => handleChange('location', e.target.value)}
               placeholder={language === 'en' ? 'e.g. San Francisco, CA' : 'misal: Jakarta, Indonesia'}
-              className="w-full pl-10 pr-3.5 py-2.5 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10 shadow-2xs transition-all"
+              className="w-full pl-10 pr-3.5 py-2.5 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
             />
           </div>
         </div>
@@ -320,12 +340,12 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
       <div className="p-4 sm:p-5 bg-white border border-slate-300 rounded-2xl shadow-xs space-y-4 hover:border-slate-400 transition-all">
         <div className="flex items-center justify-between pb-2.5 border-b border-slate-200">
           <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-2">
-            <span className="w-6 h-6 rounded-lg bg-sky-50 text-sky-600 border border-slate-300 flex items-center justify-center shadow-2xs font-bold">
+            <span className="w-6 h-6 rounded-lg bg-rose-50 text-rose-600 border border-slate-300 flex items-center justify-center shadow-2xs font-bold">
               <Globe size={13} />
             </span>
             <span>{t.onlinePortfolio}</span>
           </h4>
-          <span className="text-[10px] font-bold text-sky-700 bg-sky-50 border border-slate-300 px-2.5 py-0.5 rounded-full">
+          <span className="text-[10px] font-bold text-rose-700 bg-rose-50 border border-slate-300 px-2.5 py-0.5 rounded-full">
             {t.atsRelevance}
           </span>
         </div>
@@ -338,7 +358,7 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
             </label>
             <div className="relative group">
               <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
-                <span className="w-6 h-6 rounded-md bg-blue-50 text-blue-600 border border-slate-300 flex items-center justify-center group-focus-within:bg-blue-600 group-focus-within:text-white transition-all shadow-2xs">
+                <span className="w-6 h-6 rounded-md bg-red-50 text-red-600 border border-slate-300 flex items-center justify-center group-focus-within:bg-gradient-to-r group-focus-within:from-rose-600 group-focus-within:to-red-600 group-focus-within:text-white transition-all shadow-2xs">
                   <Link2 size={12} />
                 </span>
               </div>
@@ -347,7 +367,7 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
                 value={data.linkedin}
                 onChange={(e) => handleChange('linkedin', e.target.value)}
                 placeholder="linkedin.com/in/username"
-                className="w-full pl-9 pr-3 py-2 text-[11px] font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 shadow-2xs transition-all"
+                className="w-full pl-9 pr-3 py-2 text-[11px] font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
               />
             </div>
           </div>
@@ -359,7 +379,7 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
             </label>
             <div className="relative group">
               <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
-                <span className="w-6 h-6 rounded-md bg-purple-50 text-purple-600 border border-slate-300 flex items-center justify-center group-focus-within:bg-purple-600 group-focus-within:text-white transition-all shadow-2xs">
+                <span className="w-6 h-6 rounded-md bg-rose-50 text-rose-600 border border-slate-300 flex items-center justify-center group-focus-within:bg-gradient-to-r group-focus-within:from-rose-600 group-focus-within:to-red-600 group-focus-within:text-white transition-all shadow-2xs">
                   <Globe size={12} />
                 </span>
               </div>
@@ -368,7 +388,7 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
                 value={data.website}
                 onChange={(e) => handleChange('website', e.target.value)}
                 placeholder="domain.com"
-                className="w-full pl-9 pr-3 py-2 text-[11px] font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-purple-600 focus:ring-4 focus:ring-purple-600/10 shadow-2xs transition-all"
+                className="w-full pl-9 pr-3 py-2 text-[11px] font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
               />
             </div>
           </div>
@@ -400,12 +420,12 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
       <div className="p-4 sm:p-5 bg-white border border-slate-300 rounded-2xl shadow-xs space-y-4 hover:border-slate-400 transition-all">
         <div className="flex items-center justify-between pb-2.5 border-b border-slate-200">
           <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-2">
-            <span className="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 border border-slate-300 flex items-center justify-center shadow-2xs font-bold">
+            <span className="w-6 h-6 rounded-lg bg-rose-50 text-rose-600 border border-slate-300 flex items-center justify-center shadow-2xs font-bold">
               <FileText size={13} />
             </span>
             <span>{t.summaryTitle}</span>
           </h4>
-          <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-slate-300 px-2.5 py-0.5 rounded-full">
+          <span className="text-[10px] font-bold text-rose-700 bg-rose-50 border border-slate-300 px-2.5 py-0.5 rounded-full">
             {t.idealWordCount}
           </span>
         </div>
@@ -422,15 +442,15 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
             onChange={(e) => onSummaryChange(e.target.value)}
             rows={5}
             placeholder={t.summaryPlaceholder}
-            className="w-full p-3.5 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all leading-relaxed"
+            className="w-full p-3.5 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all leading-relaxed"
           />
         </div>
 
         {/* ATS Quality Indicator */}
-        <div className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-300 text-xs">
-          <Sparkles size={16} className="text-indigo-600 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2.5 p-3 rounded-xl bg-gradient-to-r from-rose-50/90 via-red-50/60 to-rose-50/90 border border-rose-200/80 text-xs">
+          <Sparkles size={16} className="text-rose-600 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <p className="font-bold text-slate-800 text-[11px]">
+            <p className="font-extrabold text-slate-900 text-[11px]">
               {t.summaryTipTitle}
             </p>
             <p className="text-[11px] text-slate-600 leading-relaxed font-medium">

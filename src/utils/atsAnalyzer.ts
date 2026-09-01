@@ -196,13 +196,26 @@ export function analyzeAtsCompliance(cv: CVData): AtsAnalysisResult {
   const fullText = JSON.stringify(cv);
   const wordCount = fullText.split(/\s+/).filter(Boolean).length;
 
+  const totalChecks = checks.length;
+  const passedChecks = checks.filter((c) => c.passed).length;
+  const suggestions = checks
+    .filter((c) => !c.passed)
+    .map((c) => ({
+      type: 'warning' as const,
+      category: c.title,
+      message: c.description || c.tip || 'Perlu ditingkatkan.'
+    }));
+
   return {
     score,
     grade,
+    totalChecks,
+    passedChecks,
     checks,
     actionVerbsCount: actionVerbsList.length,
     actionVerbsDetected: actionVerbsList,
     metricsCount: metricsFound.length,
-    wordCount
+    wordCount,
+    suggestions
   };
 }

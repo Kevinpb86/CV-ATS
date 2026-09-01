@@ -88,7 +88,7 @@ export const ProjectsForm: React.FC<ProjectsFormProps> = ({ projects, onChange, 
           <button
             type="button"
             onClick={handleAdd}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-md shadow-indigo-600/20 transition"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-md shadow-rose-600/20 transition"
           >
             <Plus size={14} />
             <span>{t.btnAddProject}</span>
@@ -104,7 +104,7 @@ export const ProjectsForm: React.FC<ProjectsFormProps> = ({ projects, onChange, 
           {/* Header */}
           <div className="flex items-center justify-between pb-2.5 border-b border-slate-200">
             <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-extrabold shadow-2xs">
+              <span className="w-6 h-6 rounded-lg bg-rose-600 text-white flex items-center justify-center text-xs font-extrabold shadow-2xs">
                 {index + 1}
               </span>
               <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
@@ -149,7 +149,7 @@ export const ProjectsForm: React.FC<ProjectsFormProps> = ({ projects, onChange, 
                 value={item.title}
                 onChange={(e) => handleChange(item.id, 'title', e.target.value)}
                 placeholder="e.g. CloudFlow SaaS Invoicing"
-                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
               />
             </div>
 
@@ -162,7 +162,7 @@ export const ProjectsForm: React.FC<ProjectsFormProps> = ({ projects, onChange, 
                 value={item.subtitle || ''}
                 onChange={(e) => handleChange(item.id, 'subtitle', e.target.value)}
                 placeholder="e.g. Next.js, TypeScript, PostgreSQL, Stripe"
-                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
               />
             </div>
           </div>
@@ -177,7 +177,7 @@ export const ProjectsForm: React.FC<ProjectsFormProps> = ({ projects, onChange, 
                 value={item.link || ''}
                 onChange={(e) => handleChange(item.id, 'link', e.target.value)}
                 placeholder="e.g. github.com/user/project"
-                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
               />
             </div>
 
@@ -190,7 +190,7 @@ export const ProjectsForm: React.FC<ProjectsFormProps> = ({ projects, onChange, 
                 value={item.startDate || ''}
                 onChange={(e) => handleChange(item.id, 'startDate', e.target.value)}
                 placeholder="Start Date"
-                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
               />
             </div>
 
@@ -203,12 +203,11 @@ export const ProjectsForm: React.FC<ProjectsFormProps> = ({ projects, onChange, 
                 value={item.endDate || ''}
                 onChange={(e) => handleChange(item.id, 'endDate', e.target.value)}
                 placeholder="End Date"
-                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
               />
             </div>
           </div>
 
-          {/* Bullet Points */}
           <div className="space-y-2 pt-1">
             <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700">
               {t.projectDescription}
@@ -222,7 +221,7 @@ export const ProjectsForm: React.FC<ProjectsFormProps> = ({ projects, onChange, 
                   value={bullet}
                   onChange={(e) => handleBulletChange(item.id, bIdx, e.target.value)}
                   placeholder={t.bulletPlaceholderProj}
-                  className="flex-1 px-3 py-2 text-xs font-medium bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+                  className="flex-1 px-3 py-2 text-xs font-medium bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
                 />
                 <button
                   type="button"
@@ -237,7 +236,7 @@ export const ProjectsForm: React.FC<ProjectsFormProps> = ({ projects, onChange, 
             <button
               type="button"
               onClick={() => handleAddBullet(item.id)}
-              className="flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:text-indigo-700 pt-1"
+              className="flex items-center gap-1 text-[11px] font-bold text-rose-600 hover:text-rose-700 pt-1"
             >
               <PlusCircle size={13} />
               <span>{t.btnAddProjectBullet}</span>
@@ -250,7 +249,7 @@ export const ProjectsForm: React.FC<ProjectsFormProps> = ({ projects, onChange, 
         <button
           type="button"
           onClick={handleAdd}
-          className="w-full py-2.5 px-4 text-xs font-bold text-indigo-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-2xl flex items-center justify-center gap-2 transition shadow-2xs"
+          className="w-full py-2.5 px-4 text-xs font-bold text-rose-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-2xl flex items-center justify-center gap-2 transition shadow-2xs"
         >
           <Plus size={14} />
           <span>{t.btnAddProjectMore}</span>

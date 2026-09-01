@@ -1,9 +1,10 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { ExperienceItem, Language } from '@/types/cv';
-import { Briefcase, Plus, Trash2, ChevronUp, ChevronDown, Sparkles, PlusCircle } from 'lucide-react';
+import { Briefcase, Plus, Trash2, ChevronUp, ChevronDown, Sparkles, PlusCircle, BookOpen } from 'lucide-react';
 import { getTranslation } from '@/utils/translations';
+import { AchievementLibraryModal } from './AchievementLibraryModal';
 
 interface ExperienceFormProps {
   experiences: ExperienceItem[];
@@ -21,6 +22,9 @@ export const ExperienceForm: React.FC<ExperienceFormProps> = ({
   onChange,
   language = 'id'
 }) => {
+  const [isLibraryOpen, setIsLibraryOpen] = useState<boolean>(false);
+  const [activeTarget, setActiveTarget] = useState<{ expId: string; bIdx: number } | null>(null);
+
   const t = getTranslation(language);
 
   const handleAdd = () => {
@@ -95,19 +99,29 @@ export const ExperienceForm: React.FC<ExperienceFormProps> = ({
     handleBulletChange(expId, bulletIdx, newVal);
   };
 
+  const openLibraryForBullet = (expId: string, bIdx: number) => {
+    setActiveTarget({ expId, bIdx });
+    setIsLibraryOpen(true);
+  };
+
+  const handleInsertLibrarySentence = (sentence: string) => {
+    if (!activeTarget) return;
+    handleBulletChange(activeTarget.expId, activeTarget.bIdx, sentence);
+  };
+
   return (
     <div className="space-y-5">
       {/* Action Verb Helper Banner */}
-      <div className="p-3.5 bg-indigo-50/70 border border-slate-300 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs text-slate-800">
+      <div className="p-3.5 bg-gradient-to-r from-rose-50/90 via-red-50/60 to-rose-50/90 border border-rose-200/80 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs text-slate-800">
         <div className="flex items-center gap-2">
-          <Sparkles size={14} className="text-indigo-600 shrink-0" />
-          <span className="font-bold text-slate-800 text-[11px]">
+          <Sparkles size={14} className="text-rose-600 shrink-0" />
+          <span className="font-extrabold text-slate-900 text-[11px]">
             {t.verbBannerTitle}
           </span>
         </div>
         <div className="flex flex-wrap gap-1 text-[10px]">
           {ACTION_VERB_SUGGESTIONS.slice(0, 6).map((verb) => (
-            <span key={verb} className="px-2 py-0.5 bg-white border border-slate-300 text-indigo-700 rounded font-mono font-bold shadow-2xs">
+            <span key={verb} className="px-2 py-0.5 bg-white border border-slate-300 text-rose-700 rounded font-mono font-bold shadow-2xs">
               {verb}
             </span>
           ))}
@@ -123,7 +137,7 @@ export const ExperienceForm: React.FC<ExperienceFormProps> = ({
           <button
             type="button"
             onClick={handleAdd}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-md shadow-indigo-600/20 transition"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-black bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 text-white rounded-xl shadow-md shadow-rose-600/20 transition"
           >
             <Plus size={14} />
             <span>{t.btnAddExperience}</span>
@@ -136,10 +150,10 @@ export const ExperienceForm: React.FC<ExperienceFormProps> = ({
           key={item.id}
           className="p-4 sm:p-5 bg-white border border-slate-300 rounded-2xl shadow-xs space-y-4 hover:border-slate-400 transition-all"
         >
-          {/* Card Header & Controls */}
+          {/* Card Header */}
           <div className="flex items-center justify-between pb-2.5 border-b border-slate-200">
             <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-extrabold shadow-2xs">
+              <span className="w-6 h-6 rounded-lg bg-gradient-to-br from-rose-600 to-red-600 text-white flex items-center justify-center text-xs font-black shadow-2xs">
                 {index + 1}
               </span>
               <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
@@ -153,7 +167,6 @@ export const ExperienceForm: React.FC<ExperienceFormProps> = ({
                 onClick={() => handleMove(index, 'up')}
                 disabled={index === 0}
                 className="p-1 text-slate-400 hover:text-slate-800 disabled:opacity-30 rounded hover:bg-slate-100"
-                title="Move Up"
               >
                 <ChevronUp size={14} />
               </button>
@@ -162,7 +175,6 @@ export const ExperienceForm: React.FC<ExperienceFormProps> = ({
                 onClick={() => handleMove(index, 'down')}
                 disabled={index === experiences.length - 1}
                 className="p-1 text-slate-400 hover:text-slate-800 disabled:opacity-30 rounded hover:bg-slate-100"
-                title="Move Down"
               >
                 <ChevronDown size={14} />
               </button>
@@ -170,14 +182,12 @@ export const ExperienceForm: React.FC<ExperienceFormProps> = ({
                 type="button"
                 onClick={() => handleRemove(item.id)}
                 className="p-1 text-slate-400 hover:text-rose-600 rounded hover:bg-rose-50 ml-1"
-                title="Delete Experience"
               >
                 <Trash2 size={14} />
               </button>
             </div>
           </div>
 
-          {/* Role & Company */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
@@ -188,7 +198,7 @@ export const ExperienceForm: React.FC<ExperienceFormProps> = ({
                 value={item.role}
                 onChange={(e) => handleChange(item.id, 'role', e.target.value)}
                 placeholder="e.g. Lead Software Engineer"
-                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
               />
             </div>
 
@@ -200,13 +210,12 @@ export const ExperienceForm: React.FC<ExperienceFormProps> = ({
                 type="text"
                 value={item.company}
                 onChange={(e) => handleChange(item.id, 'company', e.target.value)}
-                placeholder="e.g. Tech Global Inc."
-                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+                placeholder="e.g. TechSolusi Global"
+                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
               />
             </div>
           </div>
 
-          {/* Location & Dates */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
@@ -217,7 +226,7 @@ export const ExperienceForm: React.FC<ExperienceFormProps> = ({
                 value={item.location}
                 onChange={(e) => handleChange(item.id, 'location', e.target.value)}
                 placeholder="e.g. San Francisco, CA"
-                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
               />
             </div>
 
@@ -230,7 +239,7 @@ export const ExperienceForm: React.FC<ExperienceFormProps> = ({
                 value={item.startDate}
                 onChange={(e) => handleChange(item.id, 'startDate', e.target.value)}
                 placeholder="e.g. Jan 2022"
-                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
               />
             </div>
 
@@ -244,21 +253,20 @@ export const ExperienceForm: React.FC<ExperienceFormProps> = ({
                 value={item.current ? 'Present' : item.endDate}
                 onChange={(e) => handleChange(item.id, 'endDate', e.target.value)}
                 placeholder="e.g. Dec 2023"
-                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs disabled:opacity-50 transition-all"
+                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs disabled:opacity-50 transition-all"
               />
               <label className="flex items-center gap-1.5 mt-1.5 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={item.current}
                   onChange={(e) => handleChange(item.id, 'current', e.target.checked)}
-                  className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+                  className="rounded border-slate-300 text-rose-600 focus:ring-rose-600"
                 />
                 <span className="text-[10px] font-semibold text-slate-600">{t.currentlyWork}</span>
               </label>
             </div>
           </div>
 
-          {/* Bullet Points */}
           <div className="space-y-2 pt-1">
             <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700">
               {t.achievements}
@@ -273,19 +281,26 @@ export const ExperienceForm: React.FC<ExperienceFormProps> = ({
                     value={bullet}
                     onChange={(e) => handleBulletChange(item.id, bIdx, e.target.value)}
                     placeholder={t.bulletPlaceholderExp}
-                    className="flex-1 px-3 py-2 text-xs font-medium bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+                    className="flex-1 px-3 py-2 text-xs font-medium bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
                   />
+                  <button
+                    type="button"
+                    onClick={() => openLibraryForBullet(item.id, bIdx)}
+                    className="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-[10px] font-extrabold flex items-center gap-1 shrink-0 transition"
+                    title="Buka Bank Kalimat"
+                  >
+                    <BookOpen size={11} />
+                    <span>Bank Kalimat</span>
+                  </button>
                   <button
                     type="button"
                     onClick={() => handleRemoveBullet(item.id, bIdx)}
                     className="p-1 text-slate-400 hover:text-rose-600 rounded hover:bg-rose-50 shrink-0"
-                    title="Delete Bullet"
                   >
                     <Trash2 size={13} />
                   </button>
                 </div>
 
-                {/* Quick Verb Chips for this bullet */}
                 <div className="flex flex-wrap items-center gap-1 pl-4 text-[9px] text-slate-500">
                   <span className="font-semibold text-slate-500">{t.insertVerb}</span>
                   {ACTION_VERB_SUGGESTIONS.slice(0, 5).map((verb) => (
@@ -293,7 +308,7 @@ export const ExperienceForm: React.FC<ExperienceFormProps> = ({
                       key={verb}
                       type="button"
                       onClick={() => insertActionVerb(item.id, bIdx, verb)}
-                      className="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-indigo-50 text-indigo-700 font-mono transition border border-slate-300"
+                      className="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-rose-50 text-rose-700 font-mono transition border border-slate-300"
                     >
                       +{verb}
                     </button>
@@ -305,7 +320,7 @@ export const ExperienceForm: React.FC<ExperienceFormProps> = ({
             <button
               type="button"
               onClick={() => handleAddBullet(item.id)}
-              className="flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:text-indigo-700 pt-1"
+              className="flex items-center gap-1 text-[11px] font-bold text-rose-600 hover:text-rose-700 pt-1"
             >
               <PlusCircle size={13} />
               <span>{t.btnAddBullet}</span>
@@ -318,12 +333,20 @@ export const ExperienceForm: React.FC<ExperienceFormProps> = ({
         <button
           type="button"
           onClick={handleAdd}
-          className="w-full py-2.5 px-4 text-xs font-bold text-indigo-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-2xl flex items-center justify-center gap-2 transition shadow-2xs"
+          className="w-full py-2.5 px-4 text-xs font-bold text-rose-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-2xl flex items-center justify-center gap-2 transition shadow-2xs"
         >
           <Plus size={14} />
           <span>{t.btnAddExperienceMore}</span>
         </button>
       )}
+
+      {/* Achievement Library Modal */}
+      <AchievementLibraryModal
+        isOpen={isLibraryOpen}
+        onClose={() => setIsLibraryOpen(false)}
+        onSelectSentence={handleInsertLibrarySentence}
+        language={language}
+      />
     </div>
   );
 };

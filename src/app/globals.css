@@ -1,28 +1,69 @@
 @import "tailwindcss";
 
-:root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+@layer base {
+  * {
+    border-color: #e2e8f0;
+  }
+  body {
+    background-color: #f8fafc;
+    color: #0f172a;
+    font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
+/* ============================================================ */
+/* STRENGTHENED & THICKENED OUTLINES (CARD INPUT & FORM FIELDS) */
+/* ============================================================ */
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="url"],
+input[type="number"],
+textarea {
+  border: 1.5px solid #94a3b8 !important; /* solid slate-400 grey outline */
+  border-radius: 0.75rem !important;
+  transition: all 0.2s ease-in-out;
 }
 
-/* Luxury Light Dot Pattern */
+input[type="text"]:hover,
+input[type="email"]:hover,
+input[type="tel"]:hover,
+input[type="url"]:hover,
+input[type="number"]:hover,
+textarea:hover {
+  border-color: #475569 !important; /* darker slate-600 on hover */
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="tel"]:focus,
+input[type="url"]:focus,
+input[type="number"]:focus,
+textarea:focus {
+  border-color: #0f172a !important; /* formal dark border on focus */
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1) !important;
+}
+
+/* Thicker 2px outline on all Form Cards */
+section[aria-label="Editor Form CV"] .rounded-2xl {
+  border: 2px solid #cbd5e1 !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+section[aria-label="Editor Form CV"] .rounded-2xl:hover {
+  border-color: #94a3b8 !important;
+}
+
+/* Custom dot pattern for preview background */
 .bg-dot-pattern {
-  background-image: radial-gradient(#cbd5e1 1.5px, transparent 1.5px);
-  background-size: 24px 24px;
+  background-image: radial-gradient(#cbd5e1 1.2px, transparent 1.2px);
+  background-size: 18px 18px;
 }
 
-/* Custom Luxury Scrollbar (Light Mode) */
+/* Custom scrollbar styling */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
@@ -35,7 +76,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #6366f1;
+  background: #e11d48;
 }
 
 /* Hide scrollbar for tab navigation */
@@ -47,92 +88,146 @@ body {
   scrollbar-width: none;
 }
 
-/* Animations */
+/* Smooth Slide and Fade Animations (KaHejo-style easing) */
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: scale(0.98);
   }
   to {
     opacity: 1;
-    transform: scale(1);
   }
 }
 
-.animate-fadeIn {
-  animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+@keyframes slideInLeft {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
-/* Glassmorphism Luxury Utilities (Light) */
-.glass-panel {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(226, 232, 240, 0.8);
+.animate-fade-in {
+  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* =======================================================
-   CRITICAL ATS PRINT ENGINE RULES (Preserved 100%)
-   ======================================================= */
+.animate-slide-in-left {
+  animation: slideInLeft 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Print Overrides for 100% Exact 1-Page A4 PDF Export */
 @media print {
-  @page {
-    size: A4 portrait;
-    margin: 10mm 12mm 10mm 12mm;
-  }
-
-  html, body {
+  html,
+  body {
     background: #ffffff !important;
     color: #000000 !important;
-    width: 100% !important;
-    height: auto !important;
-    margin: 0 !important;
     padding: 0 !important;
-    overflow: visible !important;
+    margin: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
-  header,
-  nav,
+  /* Hide website navigation, top site navbar, sidebar editor, toolbars, buttons and footers */
+  body > div > header,
+  body > header,
+  footer,
   aside,
+  nav,
+  main > section:first-child,
+  .print\:hidden,
   button,
-  .no-print,
-  [role="dialog"] {
+  select,
+  input {
     display: none !important;
   }
 
-  body * {
-    visibility: hidden;
-  }
-
-  #cv-print-area,
-  #cv-print-area * {
-    visibility: visible;
-  }
-
+  /* CRITICAL: Ensure CV Sheet Paper & CV Header are ALWAYS visible on Print and fit 1 single page */
   #cv-print-area {
-    position: absolute !important;
-    left: 0 !important;
-    top: 0 !important;
-    width: 100% !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: none !important;
+    display: block !important;
+    visibility: visible !important;
     box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: auto !important;
     transform: none !important;
     background: #ffffff !important;
-    color: #000000 !important;
+    page-break-inside: avoid !important;
+    page-break-after: avoid !important;
   }
 
-  .experience-block,
-  .education-block,
-  .project-block,
-  section {
-    break-inside: avoid !important;
+  #cv-print-area * {
+    visibility: visible !important;
+  }
+
+  #cv-print-area header,
+  #cv-print-area .cv-header {
+    display: block !important;
+    visibility: visible !important;
+  }
+
+  /* Compact section spacing during print to guarantee 1-page fit */
+  .cv-template section {
+    margin-bottom: 7px !important;
     page-break-inside: avoid !important;
   }
 
-  a {
-    text-decoration: none !important;
-    color: inherit !important;
+  .cv-template .experience-block,
+  .cv-template .education-block,
+  .cv-template .project-block {
+    page-break-inside: avoid !important;
+  }
+
+  /* Reset main layout grid */
+  main {
+    display: block !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+
+  main > section:last-child {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
+  /* Reset all outer preview wrapper containers */
+  main > section:last-child > div {
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .bg-dot-pattern {
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Remove scale transform during print */
+  .bg-dot-pattern > div {
+    transform: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
+    width: 100% !important;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 8mm 12mm;
   }
 }

@@ -90,7 +90,7 @@ export const EducationForm: React.FC<EducationFormProps> = ({ education, onChang
           <button
             type="button"
             onClick={handleAdd}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-md shadow-indigo-600/20 transition"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-md shadow-rose-600/20 transition"
           >
             <Plus size={14} />
             <span>{t.btnAddEducation}</span>
@@ -106,7 +106,7 @@ export const EducationForm: React.FC<EducationFormProps> = ({ education, onChang
           {/* Header */}
           <div className="flex items-center justify-between pb-2.5 border-b border-slate-200">
             <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-extrabold shadow-2xs">
+              <span className="w-6 h-6 rounded-lg bg-rose-600 text-white flex items-center justify-center text-xs font-extrabold shadow-2xs">
                 {index + 1}
               </span>
               <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
@@ -151,7 +151,7 @@ export const EducationForm: React.FC<EducationFormProps> = ({ education, onChang
                 value={item.school}
                 onChange={(e) => handleChange(item.id, 'school', e.target.value)}
                 placeholder="e.g. Stanford University"
-                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
               />
             </div>
 
@@ -164,7 +164,7 @@ export const EducationForm: React.FC<EducationFormProps> = ({ education, onChang
                 value={item.degree}
                 onChange={(e) => handleChange(item.id, 'degree', e.target.value)}
                 placeholder="e.g. Bachelor of Science (B.S.) in Computer Science"
-                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
               />
             </div>
           </div>
@@ -179,7 +179,7 @@ export const EducationForm: React.FC<EducationFormProps> = ({ education, onChang
                 value={item.location}
                 onChange={(e) => handleChange(item.id, 'location', e.target.value)}
                 placeholder="e.g. Stanford, CA"
-                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
               />
             </div>
 
@@ -192,7 +192,7 @@ export const EducationForm: React.FC<EducationFormProps> = ({ education, onChang
                 value={item.gpa || ''}
                 onChange={(e) => handleChange(item.id, 'gpa', e.target.value)}
                 placeholder="e.g. 3.85 / 4.00"
-                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
               />
             </div>
 
@@ -206,20 +206,19 @@ export const EducationForm: React.FC<EducationFormProps> = ({ education, onChang
                   value={item.startDate}
                   onChange={(e) => handleChange(item.id, 'startDate', e.target.value)}
                   placeholder="Start"
-                  className="w-full px-2 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+                  className="w-full px-2 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
                 />
                 <input
                   type="text"
                   value={item.endDate}
                   onChange={(e) => handleChange(item.id, 'endDate', e.target.value)}
                   placeholder="Graduated"
-                  className="w-full px-2 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+                  className="w-full px-2 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
                 />
               </div>
             </div>
           </div>
 
-          {/* Highlights / Prestasi Akademik */}
           <div className="space-y-2 pt-1">
             <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700">
               {t.academicHighlights}
@@ -233,7 +232,7 @@ export const EducationForm: React.FC<EducationFormProps> = ({ education, onChang
                   value={h}
                   onChange={(e) => handleHighlightChange(item.id, hIdx, e.target.value)}
                   placeholder={t.highlightPlaceholder}
-                  className="flex-1 px-3 py-2 text-xs font-medium bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+                  className="flex-1 px-3 py-2 text-xs font-medium bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
                 />
                 <button
                   type="button"
@@ -248,7 +247,7 @@ export const EducationForm: React.FC<EducationFormProps> = ({ education, onChang
             <button
               type="button"
               onClick={() => handleAddHighlight(item.id)}
-              className="flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:text-indigo-700 pt-1"
+              className="flex items-center gap-1 text-[11px] font-bold text-rose-600 hover:text-rose-700 pt-1"
             >
               <PlusCircle size={13} />
               <span>{t.btnAddHighlight}</span>
@@ -261,7 +260,7 @@ export const EducationForm: React.FC<EducationFormProps> = ({ education, onChang
         <button
           type="button"
           onClick={handleAdd}
-          className="w-full py-2.5 px-4 text-xs font-bold text-indigo-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-2xl flex items-center justify-center gap-2 transition shadow-2xs"
+          className="w-full py-2.5 px-4 text-xs font-bold text-rose-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-2xl flex items-center justify-center gap-2 transition shadow-2xs"
         >
           <Plus size={14} />
           <span>{t.btnAddEducationMore}</span>

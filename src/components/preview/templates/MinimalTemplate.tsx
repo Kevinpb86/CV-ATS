@@ -27,6 +27,14 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) 
   const fs = getFontSize();
   const lh = styleConfig?.lineHeight || 1.38;
 
+  const cleanLinkedIn = personalInfo.linkedin
+    ? personalInfo.linkedin.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '')
+    : '';
+
+  const cleanWebsite = personalInfo.website
+    ? personalInfo.website.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '')
+    : '';
+
   return (
     <div
       className="cv-template minimal-template text-neutral-900 bg-white"
@@ -38,8 +46,21 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) 
       }}
     >
       {/* Header */}
-      <header className={`pb-2 mb-3 border-b border-neutral-300 ${isCenter ? 'text-center' : ''}`}>
+      <header className={`cv-header pb-2 mb-3 border-b border-neutral-300 ${isCenter ? 'text-center' : ''}`}>
         <div className={`flex ${isCenter ? 'flex-col items-center' : 'justify-between items-start'} gap-4`}>
+          {/* Photo on LEFT */}
+          {personalInfo.photoUrl && (
+            <div className="w-18 h-22 rounded border border-neutral-300 overflow-hidden bg-neutral-100 shrink-0 shadow-2xs">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={personalInfo.photoUrl}
+                alt={personalInfo.fullName}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          )}
+
+          {/* Text details in CENTER */}
           <div className="flex-1">
             <h1
               className="font-extrabold tracking-tight uppercase"
@@ -58,51 +79,55 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) 
               </div>
             )}
             {personalInfo.noticePeriod && (
-              <div className="text-[8pt] font-bold text-indigo-900 mt-0.5 uppercase tracking-wider">
+              <div className="text-[8pt] font-bold mt-0.5 uppercase tracking-wider" style={{ color: accentColor }}>
                 Status: {personalInfo.noticePeriod}
               </div>
             )}
           </div>
 
-          {personalInfo.photoUrl && (
-            <div className="w-18 h-22 rounded border border-neutral-300 overflow-hidden bg-neutral-100 shrink-0 shadow-2xs">
+          {/* QR Code on RIGHT (Level with Photo) */}
+          {personalInfo.showQrCode && personalInfo.qrCodeUrl && (
+            <div className="flex flex-col items-center bg-white p-1 rounded border border-neutral-300 shadow-2xs shrink-0 self-start">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={personalInfo.photoUrl}
-                alt={personalInfo.fullName}
-                className="w-full h-full object-cover"
+                src={`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(
+                  personalInfo.qrCodeUrl
+                )}`}
+                alt="Portfolio QR Code"
+                className="w-16 h-16"
               />
+              <span className="text-[6.5pt] font-mono font-bold text-neutral-500 mt-0.5">SCAN ME</span>
             </div>
           )}
         </div>
 
-        {/* Contact Strip */}
-        <div className={`flex flex-wrap items-center ${isCenter ? 'justify-center' : ''} gap-x-3 gap-y-1 text-[8pt] text-neutral-600 mt-2 font-mono`}>
-          {personalInfo.location && <span>[{personalInfo.location}]</span>}
-          {personalInfo.phone && <span>[{personalInfo.phone}]</span>}
+        {/* Contact Strip (Satu Baris Sejajar Disamping Gmail) */}
+        <div className={`flex flex-wrap items-center ${isCenter ? 'justify-center' : 'justify-start'} gap-x-2.5 gap-y-1 text-[8pt] text-neutral-600 mt-2 font-mono`}>
+          {personalInfo.location && <span className="whitespace-nowrap">[{personalInfo.location}]</span>}
+          {personalInfo.phone && <span className="whitespace-nowrap">[{personalInfo.phone}]</span>}
           {personalInfo.email && (
-            <a href={`mailto:${personalInfo.email}`} className="underline hover:text-black">
+            <a href={`mailto:${personalInfo.email}`} className="underline hover:text-black whitespace-nowrap">
               [{personalInfo.email}]
             </a>
           )}
           {personalInfo.linkedin && (
             <a
-              href={`https://${personalInfo.linkedin.replace(/^https?:\/\//, '')}`}
+              href={`https://${cleanLinkedIn}`}
               target="_blank"
               rel="noreferrer"
-              className="underline hover:text-black"
+              className="underline hover:text-black whitespace-nowrap"
             >
-              [{personalInfo.linkedin.replace(/^https?:\/\//, '')}]
+              [{cleanLinkedIn}]
             </a>
           )}
           {personalInfo.website && (
             <a
-              href={`https://${personalInfo.website.replace(/^https?:\/\//, '')}`}
+              href={`https://${cleanWebsite}`}
               target="_blank"
               rel="noreferrer"
-              className="underline hover:text-black"
+              className="underline hover:text-black whitespace-nowrap"
             >
-              [{personalInfo.website.replace(/^https?:\/\//, '')}]
+              [{cleanWebsite}]
             </a>
           )}
         </div>

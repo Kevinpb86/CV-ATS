@@ -38,7 +38,6 @@ export const SkillsForm: React.FC<SkillsFormProps> = ({ skills, onChange, langua
     const inputVal = newSkillInput[catId]?.trim();
     if (!inputVal) return;
 
-    // Support comma separated bulk addition
     const addedItems = inputVal
       .split(',')
       .map((s) => s.trim())
@@ -74,8 +73,8 @@ export const SkillsForm: React.FC<SkillsFormProps> = ({ skills, onChange, langua
   return (
     <div className="space-y-5">
       {/* Skill Banner */}
-      <div className="p-3.5 bg-indigo-50/70 border border-slate-300 rounded-2xl flex items-start gap-2.5 text-xs text-slate-800">
-        <Sparkles size={16} className="text-indigo-600 shrink-0 mt-0.5" />
+      <div className="p-3.5 bg-rose-50/70 border border-slate-300 rounded-2xl flex items-start gap-2.5 text-xs text-slate-800">
+        <Sparkles size={16} className="text-rose-600 shrink-0 mt-0.5" />
         <div className="space-y-0.5">
           <p className="font-bold text-slate-800 text-[11px]">
             {language === 'en' ? 'ATS Keyword Strategy:' : 'Strategi Kata Kunci (Keywords) ATS:'}
@@ -93,7 +92,7 @@ export const SkillsForm: React.FC<SkillsFormProps> = ({ skills, onChange, langua
         >
           <div className="flex items-center justify-between pb-2.5 border-b border-slate-200">
             <div className="flex items-center gap-2 flex-1 max-w-sm">
-              <span className="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-extrabold shadow-2xs shrink-0">
+              <span className="w-6 h-6 rounded-lg bg-rose-600 text-white flex items-center justify-center text-xs font-extrabold shadow-2xs shrink-0">
                 {catIdx + 1}
               </span>
               <input
@@ -101,7 +100,7 @@ export const SkillsForm: React.FC<SkillsFormProps> = ({ skills, onChange, langua
                 value={cat.category}
                 onChange={(e) => handleCategoryNameChange(cat.id, e.target.value)}
                 placeholder={t.categoryName}
-                className="w-full text-xs font-extrabold uppercase tracking-wider text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-600 focus:outline-none py-0.5 px-1 transition"
+                className="w-full text-xs font-extrabold uppercase tracking-wider text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-rose-600 focus:outline-none py-0.5 px-1 transition"
               />
             </div>
 
@@ -109,13 +108,11 @@ export const SkillsForm: React.FC<SkillsFormProps> = ({ skills, onChange, langua
               type="button"
               onClick={() => handleRemoveCategory(cat.id)}
               className="p-1 text-slate-400 hover:text-rose-600 rounded hover:bg-rose-50 ml-1"
-              title="Delete Category"
             >
               <Trash2 size={14} />
             </button>
           </div>
 
-          {/* Skill Tag Cloud */}
           <div className="flex flex-wrap gap-1.5 min-h-[36px] items-center p-2.5 bg-slate-50/70 border border-slate-300 rounded-xl">
             {cat.items.length === 0 && (
               <span className="text-[11px] text-slate-400 italic font-medium px-1">
@@ -140,7 +137,6 @@ export const SkillsForm: React.FC<SkillsFormProps> = ({ skills, onChange, langua
             ))}
           </div>
 
-          {/* Skill Input Bar */}
           <div className="flex items-center gap-2">
             <input
               type="text"
@@ -148,12 +144,12 @@ export const SkillsForm: React.FC<SkillsFormProps> = ({ skills, onChange, langua
               onChange={(e) => setNewSkillInput({ ...newSkillInput, [cat.id]: e.target.value })}
               onKeyDown={(e) => handleKeyDown(cat.id, e)}
               placeholder={t.addSkillPlaceholder}
-              className="flex-1 px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+              className="flex-1 px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
             />
             <button
               type="button"
               onClick={() => handleAddSkillItem(cat.id)}
-              className="px-3.5 py-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-md shadow-indigo-600/20 transition active:scale-98 shrink-0 flex items-center gap-1"
+              className="px-3.5 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-md shadow-rose-600/20 transition active:scale-98 shrink-0 flex items-center gap-1"
             >
               <Plus size={13} />
               <span>{t.btnAddSkill}</span>
@@ -165,7 +161,7 @@ export const SkillsForm: React.FC<SkillsFormProps> = ({ skills, onChange, langua
       <button
         type="button"
         onClick={handleAddCategory}
-        className="w-full py-2.5 px-4 text-xs font-bold text-indigo-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-2xl flex items-center justify-center gap-2 transition shadow-2xs"
+        className="w-full py-2.5 px-4 text-xs font-bold text-rose-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-2xl flex items-center justify-center gap-2 transition shadow-2xs"
       >
         <Plus size={14} />
         <span>{t.btnAddCategory}</span>

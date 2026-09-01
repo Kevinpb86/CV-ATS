@@ -27,6 +27,14 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) =
   const fs = getFontSize();
   const lh = styleConfig?.lineHeight || 1.38;
 
+  const cleanLinkedIn = personalInfo.linkedin
+    ? personalInfo.linkedin.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '')
+    : '';
+
+  const cleanWebsite = personalInfo.website
+    ? personalInfo.website.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '')
+    : '';
+
   return (
     <div
       className="cv-template modern-template text-slate-900 bg-white"
@@ -38,8 +46,21 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) =
       }}
     >
       {/* Header */}
-      <header className={`pb-3 mb-3 border-b-2 border-slate-800 ${isCenter ? 'text-center' : ''}`}>
+      <header className={`cv-header pb-3 mb-3 border-b-2 border-slate-200 ${isCenter ? 'text-center' : ''}`}>
         <div className={`flex ${isCenter ? 'flex-col items-center' : 'justify-between items-start'} gap-4`}>
+          {/* Photo on LEFT */}
+          {personalInfo.photoUrl && (
+            <div className="w-20 h-24 rounded-lg border-2 border-slate-200 overflow-hidden bg-slate-100 shrink-0 shadow-2xs">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={personalInfo.photoUrl}
+                alt={personalInfo.fullName}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          )}
+
+          {/* Text details in CENTER */}
           <div className="flex-1">
             <h1
               className="font-black tracking-tight uppercase"
@@ -48,7 +69,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) =
               {personalInfo.fullName || 'NAMA LENGKAP ANDA'}
             </h1>
             {personalInfo.jobTitle && (
-              <div className="text-xs font-bold tracking-wider uppercase text-indigo-700 mt-0.5" style={{ fontSize: '10pt' }}>
+              <div className="text-xs font-black tracking-wider uppercase mt-0.5" style={{ fontSize: '10pt', color: accentColor }}>
                 {personalInfo.jobTitle}
               </div>
             )}
@@ -58,51 +79,55 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) =
               </div>
             )}
             {personalInfo.noticePeriod && (
-              <div className="text-[8pt] font-bold text-indigo-900 mt-1 uppercase tracking-wider">
+              <div className="text-[8pt] font-extrabold mt-1 uppercase tracking-wider" style={{ color: accentColor }}>
                 Status: {personalInfo.noticePeriod}
               </div>
             )}
           </div>
 
-          {personalInfo.photoUrl && (
-            <div className="w-20 h-24 rounded border border-slate-300 overflow-hidden bg-slate-100 shrink-0 shadow-2xs">
+          {/* QR Code on RIGHT (Level with Photo) */}
+          {personalInfo.showQrCode && personalInfo.qrCodeUrl && (
+            <div className="flex flex-col items-center bg-white p-1 rounded border border-slate-200 shadow-2xs shrink-0 self-start">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={personalInfo.photoUrl}
-                alt={personalInfo.fullName}
-                className="w-full h-full object-cover"
+                src={`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(
+                  personalInfo.qrCodeUrl
+                )}`}
+                alt="Portfolio QR Code"
+                className="w-16 h-16"
               />
+              <span className="text-[6.5pt] font-mono font-bold text-slate-500 mt-0.5">SCAN ME</span>
             </div>
           )}
         </div>
 
-        {/* Contact Strip */}
-        <div className={`flex flex-wrap items-center ${isCenter ? 'justify-center' : ''} gap-x-4 gap-y-1 text-[8.5pt] text-slate-700 mt-2 font-medium`}>
-          {personalInfo.location && <span>📍 {personalInfo.location}</span>}
-          {personalInfo.phone && <span>📞 {personalInfo.phone}</span>}
+        {/* Contact Strip (Satu Baris Sejajar Disamping Gmail) */}
+        <div className={`flex flex-wrap items-center ${isCenter ? 'justify-center' : 'justify-start'} gap-x-2.5 gap-y-1 text-[8pt] text-slate-700 mt-2.5 font-semibold`}>
+          {personalInfo.location && <span className="whitespace-nowrap">📍 {personalInfo.location}</span>}
+          {personalInfo.phone && <span className="whitespace-nowrap">📞 {personalInfo.phone}</span>}
           {personalInfo.email && (
-            <a href={`mailto:${personalInfo.email}`} className="underline hover:text-black">
+            <a href={`mailto:${personalInfo.email}`} className="underline hover:text-black whitespace-nowrap">
               ✉️ {personalInfo.email}
             </a>
           )}
           {personalInfo.linkedin && (
             <a
-              href={`https://${personalInfo.linkedin.replace(/^https?:\/\//, '')}`}
+              href={`https://${cleanLinkedIn}`}
               target="_blank"
               rel="noreferrer"
-              className="underline hover:text-black"
+              className="underline hover:text-black whitespace-nowrap"
             >
-              🔗 {personalInfo.linkedin.replace(/^https?:\/\//, '')}
+              🔗 {cleanLinkedIn}
             </a>
           )}
           {personalInfo.website && (
             <a
-              href={`https://${personalInfo.website.replace(/^https?:\/\//, '')}`}
+              href={`https://${cleanWebsite}`}
               target="_blank"
               rel="noreferrer"
-              className="underline hover:text-black"
+              className="underline hover:text-black whitespace-nowrap"
             >
-              🌐 {personalInfo.website.replace(/^https?:\/\//, '')}
+              🌐 {cleanWebsite}
             </a>
           )}
         </div>
@@ -110,12 +135,12 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) =
 
       {/* Ringkasan Eksekutif */}
       {summary && (
-        <section className="mb-3">
+        <section className="mb-3.5">
           <h2
-            className="font-black uppercase tracking-wider border-b-2 border-slate-800 pb-0.5 mb-1.5 flex items-center gap-2"
+            className="font-black uppercase tracking-wider border-b-2 border-slate-200 pb-0.5 mb-1.5 flex items-center gap-2"
             style={{ fontSize: fs.section, color: accentColor }}
           >
-            <span className="w-1.5 h-3.5 bg-indigo-600 rounded-xs inline-block"></span>
+            <span className="w-1.5 h-3.5 rounded-xs inline-block" style={{ backgroundColor: accentColor }}></span>
             <span>About Me / Summary</span>
           </h2>
           <p className="text-justify text-[9.5pt] leading-relaxed text-slate-800 font-normal">
@@ -128,10 +153,10 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) =
       {experiences && experiences.length > 0 && (
         <section className="mb-3.5">
           <h2
-            className="font-black uppercase tracking-wider border-b-2 border-slate-800 pb-0.5 mb-2 flex items-center gap-2"
+            className="font-black uppercase tracking-wider border-b-2 border-slate-200 pb-0.5 mb-2 flex items-center gap-2"
             style={{ fontSize: fs.section, color: accentColor }}
           >
-            <span className="w-1.5 h-3.5 bg-indigo-600 rounded-xs inline-block"></span>
+            <span className="w-1.5 h-3.5 rounded-xs inline-block" style={{ backgroundColor: accentColor }}></span>
             <span>Professional Experience</span>
           </h2>
 
@@ -179,10 +204,10 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) =
       {education && education.length > 0 && (
         <section className="mb-3.5">
           <h2
-            className="font-black uppercase tracking-wider border-b-2 border-slate-800 pb-0.5 mb-2 flex items-center gap-2"
+            className="font-black uppercase tracking-wider border-b-2 border-slate-200 pb-0.5 mb-2 flex items-center gap-2"
             style={{ fontSize: fs.section, color: accentColor }}
           >
-            <span className="w-1.5 h-3.5 bg-indigo-600 rounded-xs inline-block"></span>
+            <span className="w-1.5 h-3.5 rounded-xs inline-block" style={{ backgroundColor: accentColor }}></span>
             <span>Education</span>
           </h2>
 
@@ -190,7 +215,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) =
             {education.map((edu) => (
               <div key={edu.id} className="education-block">
                 <div className="flex justify-between items-baseline">
-                  <span className="font-bold text-[9.5pt] text-slate-900">
+                  <span className="font-extrabold text-[9.5pt] text-slate-900">
                     {edu.school}
                   </span>
                   <span className="text-[8.5pt] font-semibold text-slate-600 shrink-0">
@@ -199,7 +224,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) =
                 </div>
 
                 <div className="flex justify-between items-baseline text-[9pt]">
-                  <span className="font-medium text-slate-800">
+                  <span className="font-semibold text-slate-800">
                     {edu.degree}
                     {edu.gpa ? ` (GPA: ${edu.gpa})` : ''}
                   </span>
@@ -231,10 +256,10 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) =
       {projects && projects.length > 0 && (
         <section className="mb-3.5">
           <h2
-            className="font-black uppercase tracking-wider border-b-2 border-slate-800 pb-0.5 mb-2 flex items-center gap-2"
+            className="font-black uppercase tracking-wider border-b-2 border-slate-200 pb-0.5 mb-2 flex items-center gap-2"
             style={{ fontSize: fs.section, color: accentColor }}
           >
-            <span className="w-1.5 h-3.5 bg-indigo-600 rounded-xs inline-block"></span>
+            <span className="w-1.5 h-3.5 rounded-xs inline-block" style={{ backgroundColor: accentColor }}></span>
             <span>Projects & Portfolio</span>
           </h2>
 
@@ -282,12 +307,12 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) =
 
       {/* Skills */}
       {skills && skills.length > 0 && (
-        <section className="mb-3">
+        <section className="mb-3.5">
           <h2
-            className="font-black uppercase tracking-wider border-b-2 border-slate-800 pb-0.5 mb-1.5 flex items-center gap-2"
+            className="font-black uppercase tracking-wider border-b-2 border-slate-200 pb-0.5 mb-1.5 flex items-center gap-2"
             style={{ fontSize: fs.section, color: accentColor }}
           >
-            <span className="w-1.5 h-3.5 bg-indigo-600 rounded-xs inline-block"></span>
+            <span className="w-1.5 h-3.5 rounded-xs inline-block" style={{ backgroundColor: accentColor }}></span>
             <span>Skills & Technologies</span>
           </h2>
 
@@ -310,17 +335,17 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) =
       {certifications && certifications.length > 0 && (
         <section className="mb-2">
           <h2
-            className="font-black uppercase tracking-wider border-b-2 border-slate-800 pb-0.5 mb-1.5 flex items-center gap-2"
+            className="font-black uppercase tracking-wider border-b-2 border-slate-200 pb-0.5 mb-1.5 flex items-center gap-2"
             style={{ fontSize: fs.section, color: accentColor }}
           >
-            <span className="w-1.5 h-3.5 bg-indigo-600 rounded-xs inline-block"></span>
+            <span className="w-1.5 h-3.5 rounded-xs inline-block" style={{ backgroundColor: accentColor }}></span>
             <span>Certifications</span>
           </h2>
 
           <div className="space-y-1 text-[9pt]">
             {certifications.map((cert) => (
               <div key={cert.id} className="flex justify-between items-baseline">
-                <span className="font-bold text-slate-900">
+                <span className="font-extrabold text-slate-900">
                   {cert.name} – <span className="font-normal italic text-slate-700">{cert.issuer}</span>
                 </span>
                 <span className="text-[8.5pt] font-semibold text-slate-600 shrink-0">

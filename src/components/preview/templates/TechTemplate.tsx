@@ -27,6 +27,14 @@ export const TechTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) => 
   const fs = getFontSize();
   const lh = styleConfig?.lineHeight || 1.35;
 
+  const cleanLinkedIn = personalInfo.linkedin
+    ? personalInfo.linkedin.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '')
+    : '';
+
+  const cleanGithub = personalInfo.github
+    ? personalInfo.github.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '')
+    : '';
+
   return (
     <div
       className="cv-template tech-template text-neutral-900 bg-white"
@@ -38,8 +46,21 @@ export const TechTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) => 
       }}
     >
       {/* Header */}
-      <header className={`pb-2.5 mb-3 border-b-2 border-slate-900 ${isCenter ? 'text-center' : ''}`} style={{ borderColor: accentColor }}>
+      <header className={`cv-header pb-2.5 mb-3 border-b-2 ${isCenter ? 'text-center' : ''}`} style={{ borderColor: accentColor }}>
         <div className={`flex ${isCenter ? 'flex-col items-center' : 'justify-between items-start'} gap-4`}>
+          {/* Photo on LEFT */}
+          {personalInfo.photoUrl && (
+            <div className="w-18 h-22 rounded border border-neutral-300 overflow-hidden bg-neutral-100 shrink-0 shadow-2xs">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={personalInfo.photoUrl}
+                alt={personalInfo.fullName}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          )}
+
+          {/* Text Details in CENTER */}
           <div className="flex-1">
             <div className="flex items-center gap-2">
               <h1
@@ -51,7 +72,7 @@ export const TechTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) => 
             </div>
 
             {personalInfo.jobTitle && (
-              <div className="text-xs font-mono font-bold tracking-wider uppercase text-indigo-700 mt-0.5">
+              <div className="text-xs font-mono font-bold tracking-wider uppercase mt-0.5" style={{ color: accentColor }}>
                 &lt;{personalInfo.jobTitle} /&gt;
               </div>
             )}
@@ -63,45 +84,49 @@ export const TechTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) => 
             )}
           </div>
 
-          {personalInfo.photoUrl && (
-            <div className="w-18 h-22 rounded border border-neutral-300 overflow-hidden bg-neutral-100 shrink-0 shadow-2xs">
+          {/* QR Code on RIGHT (Level with Photo) */}
+          {personalInfo.showQrCode && personalInfo.qrCodeUrl && (
+            <div className="flex flex-col items-center bg-white p-1 rounded border border-neutral-300 shadow-2xs shrink-0 self-start">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={personalInfo.photoUrl}
-                alt={personalInfo.fullName}
-                className="w-full h-full object-cover"
+                src={`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(
+                  personalInfo.qrCodeUrl
+                )}`}
+                alt="Portfolio QR Code"
+                className="w-16 h-16"
               />
+              <span className="text-[6.5pt] font-mono font-bold text-neutral-500 mt-0.5">SCAN ME</span>
             </div>
           )}
         </div>
 
-        {/* Contact Strip */}
-        <div className={`flex flex-wrap items-center ${isCenter ? 'justify-center' : ''} gap-x-3 gap-y-1 text-[8.5pt] text-neutral-700 font-mono mt-2`}>
-          {personalInfo.location && <span>loc: [{personalInfo.location}]</span>}
-          {personalInfo.phone && <span>tel: {personalInfo.phone}</span>}
+        {/* Contact Strip (Satu Baris Sejajar Disamping Gmail) */}
+        <div className={`flex flex-wrap items-center ${isCenter ? 'justify-center' : 'justify-start'} gap-x-2.5 gap-y-1 text-[8pt] text-neutral-700 font-mono mt-2`}>
+          {personalInfo.location && <span className="whitespace-nowrap">loc: [{personalInfo.location}]</span>}
+          {personalInfo.phone && <span className="whitespace-nowrap">tel: {personalInfo.phone}</span>}
           {personalInfo.email && (
-            <a href={`mailto:${personalInfo.email}`} className="underline hover:text-black">
+            <a href={`mailto:${personalInfo.email}`} className="underline hover:text-black whitespace-nowrap">
               mail: {personalInfo.email}
             </a>
           )}
           {personalInfo.linkedin && (
             <a
-              href={`https://${personalInfo.linkedin.replace(/^https?:\/\//, '')}`}
+              href={`https://${cleanLinkedIn}`}
               target="_blank"
               rel="noreferrer"
-              className="underline hover:text-black"
+              className="underline hover:text-black whitespace-nowrap"
             >
-              in: {personalInfo.linkedin.replace(/^https?:\/\//, '')}
+              in: {cleanLinkedIn}
             </a>
           )}
           {personalInfo.github && (
             <a
-              href={`https://${personalInfo.github.replace(/^https?:\/\//, '')}`}
+              href={`https://${cleanGithub}`}
               target="_blank"
               rel="noreferrer"
-              className="underline hover:text-black"
+              className="underline hover:text-black whitespace-nowrap"
             >
-              git: {personalInfo.github.replace(/^https?:\/\//, '')}
+              git: {cleanGithub}
             </a>
           )}
         </div>
@@ -109,7 +134,7 @@ export const TechTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) => 
 
       {/* Summary */}
       {summary && (
-        <section className="mb-3">
+        <section className="mb-3.5">
           <h2
             className="font-mono font-bold uppercase tracking-wider border-b border-neutral-300 pb-0.5 mb-1 flex items-center justify-between"
             style={{ fontSize: fs.section, color: accentColor }}
@@ -124,7 +149,7 @@ export const TechTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) => 
 
       {/* Skills Pill Cloud first for Tech roles */}
       {skills && skills.length > 0 && (
-        <section className="mb-3">
+        <section className="mb-3.5">
           <h2
             className="font-mono font-bold uppercase tracking-wider border-b border-neutral-300 pb-0.5 mb-1.5 flex items-center justify-between"
             style={{ fontSize: fs.section, color: accentColor }}
@@ -135,7 +160,7 @@ export const TechTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) => 
           <div className="space-y-1.5 text-[8.5pt]">
             {skills.map((cat) => (
               <div key={cat.id} className="flex items-baseline">
-                <span className="font-mono font-bold text-indigo-900 w-44 shrink-0">
+                <span className="font-mono font-bold w-44 shrink-0" style={{ color: accentColor }}>
                   {cat.category}:
                 </span>
                 <div className="flex flex-wrap gap-1 font-mono">
@@ -156,7 +181,7 @@ export const TechTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) => 
 
       {/* Experience */}
       {experiences && experiences.length > 0 && (
-        <section className="mb-3">
+        <section className="mb-3.5">
           <h2
             className="font-mono font-bold uppercase tracking-wider border-b border-neutral-300 pb-0.5 mb-1.5 flex items-center justify-between"
             style={{ fontSize: fs.section, color: accentColor }}
@@ -195,7 +220,7 @@ export const TechTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) => 
 
       {/* Projects */}
       {projects && projects.length > 0 && (
-        <section className="mb-3">
+        <section className="mb-3.5">
           <h2
             className="font-mono font-bold uppercase tracking-wider border-b border-neutral-300 pb-0.5 mb-1.5 flex items-center justify-between"
             style={{ fontSize: fs.section, color: accentColor }}
@@ -247,7 +272,7 @@ export const TechTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) => 
 
       {/* Education */}
       {education && education.length > 0 && (
-        <section className="mb-3">
+        <section className="mb-3.5">
           <h2
             className="font-mono font-bold uppercase tracking-wider border-b border-neutral-300 pb-0.5 mb-1.5 flex items-center justify-between"
             style={{ fontSize: fs.section, color: accentColor }}

@@ -17,15 +17,23 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ data, styleConfig }
 
   const getFontSize = () => {
     switch (styleConfig?.fontSize) {
-      case 'medium': return { body: '10pt', title: '20pt', section: '10.5pt' };
-      case 'large': return { body: '10.5pt', title: '21pt', section: '11pt' };
+      case 'medium': return { body: '9.5pt', title: '19pt', section: '10pt' };
+      case 'large': return { body: '10pt', title: '20pt', section: '10.5pt' };
       case 'small':
-      default: return { body: '9.5pt', title: '19pt', section: '10pt' };
+      default: return { body: '9pt', title: '18pt', section: '9.5pt' };
     }
   };
 
   const fs = getFontSize();
-  const lh = styleConfig?.lineHeight || 1.38;
+  const lh = styleConfig?.lineHeight || 1.35;
+
+  const cleanLinkedIn = personalInfo.linkedin
+    ? personalInfo.linkedin.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '')
+    : '';
+
+  const cleanWebsite = personalInfo.website
+    ? personalInfo.website.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '')
+    : '';
 
   return (
     <div
@@ -38,37 +46,14 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ data, styleConfig }
       }}
     >
       {/* Top Accent Line */}
-      <div className="h-1 bg-slate-900 mb-4 rounded-full" style={{ backgroundColor: accentColor }}></div>
+      <div className="h-1 mb-2.5 rounded-full" style={{ backgroundColor: accentColor }}></div>
 
       {/* Header */}
-      <header className={`pb-3 mb-3 border-b border-slate-300 ${isCenter ? 'text-center' : ''}`}>
-        <div className={`flex ${isCenter ? 'flex-col items-center' : 'justify-between items-start'} gap-4`}>
-          <div className="flex-1">
-            <h1
-              className="font-black tracking-tight uppercase"
-              style={{ fontSize: fs.title, color: accentColor }}
-            >
-              {personalInfo.fullName || 'NAMA LENGKAP ANDA'}
-            </h1>
-            {personalInfo.jobTitle && (
-              <div className="text-xs font-extrabold tracking-wider uppercase text-slate-700 mt-0.5" style={{ fontSize: '10pt' }}>
-                {personalInfo.jobTitle}
-              </div>
-            )}
-            {personalInfo.headline && (
-              <div className="text-[8.5pt] italic text-slate-600 mt-0.5 font-medium">
-                {personalInfo.headline}
-              </div>
-            )}
-            {personalInfo.noticePeriod && (
-              <div className="text-[8pt] font-bold text-indigo-900 mt-1 uppercase tracking-wider">
-                Status: {personalInfo.noticePeriod}
-              </div>
-            )}
-          </div>
-
+      <header className={`cv-header pb-2 mb-2 border-b border-slate-300 ${isCenter ? 'text-center' : ''}`}>
+        <div className={`flex ${isCenter ? 'flex-col items-center' : 'justify-between items-start'} gap-3.5`}>
+          {/* Photo on LEFT */}
           {personalInfo.photoUrl && (
-            <div className="w-20 h-24 rounded border border-slate-300 overflow-hidden bg-slate-100 shrink-0 shadow-2xs">
+            <div className="w-18 h-22 rounded border border-slate-300 overflow-hidden bg-slate-100 shrink-0 shadow-2xs">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={personalInfo.photoUrl}
@@ -77,35 +62,75 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ data, styleConfig }
               />
             </div>
           )}
+
+          {/* Text details in CENTER */}
+          <div className="flex-1">
+            <h1
+              className="font-black tracking-tight uppercase"
+              style={{ fontSize: fs.title, color: accentColor }}
+            >
+              {personalInfo.fullName || 'NAMA LENGKAP ANDA'}
+            </h1>
+            {personalInfo.jobTitle && (
+              <div className="text-xs font-black tracking-wider uppercase mt-0.5" style={{ fontSize: '9.5pt', color: accentColor }}>
+                {personalInfo.jobTitle}
+              </div>
+            )}
+            {personalInfo.headline && (
+              <div className="text-[8pt] italic text-slate-600 mt-0.5 font-medium">
+                {personalInfo.headline}
+              </div>
+            )}
+            {personalInfo.noticePeriod && (
+              <div className="text-[7.5pt] font-extrabold mt-0.5 uppercase tracking-wider" style={{ color: accentColor }}>
+                Status: {personalInfo.noticePeriod}
+              </div>
+            )}
+          </div>
+
+          {/* QR Code on RIGHT (Level with Photo) */}
+          {personalInfo.showQrCode && personalInfo.qrCodeUrl && (
+            <div className="flex flex-col items-center bg-white p-1 rounded border border-slate-200 shadow-2xs shrink-0 self-start">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(
+                  personalInfo.qrCodeUrl
+                )}`}
+                alt="Portfolio QR Code"
+                className="w-14 h-14"
+              />
+              <span className="text-[6pt] font-mono font-bold text-slate-500 mt-0.5">SCAN ME</span>
+            </div>
+          )}
         </div>
 
-        {/* Contact Info Bar */}
-        <div className={`flex flex-wrap items-center ${isCenter ? 'justify-center' : ''} gap-x-3 gap-y-1 text-[8.5pt] text-slate-700 mt-2.5 pt-2 border-t border-slate-100 font-medium`}>
-          {personalInfo.location && <span>📍 {personalInfo.location}</span>}
-          {personalInfo.phone && <span>📞 {personalInfo.phone}</span>}
+        {/* Contact Info Bar (Satu Baris Rapi Disamping Gmail) */}
+        <div className={`flex flex-wrap items-center ${isCenter ? 'justify-center' : 'justify-start'} gap-x-2.5 gap-y-0.5 text-[7.5pt] text-slate-700 mt-2 pt-1.5 border-t border-slate-200 font-semibold`}>
+          {personalInfo.location && <span className="whitespace-nowrap">📍 {personalInfo.location}</span>}
+          {personalInfo.phone && <span className="whitespace-nowrap">📞 {personalInfo.phone}</span>}
           {personalInfo.email && (
-            <a href={`mailto:${personalInfo.email}`} className="underline hover:text-black">
+            <a href={`mailto:${personalInfo.email}`} className="underline hover:text-black whitespace-nowrap">
               ✉️ {personalInfo.email}
             </a>
           )}
           {personalInfo.linkedin && (
             <a
-              href={`https://${personalInfo.linkedin.replace(/^https?:\/\//, '')}`}
+              href={`https://${cleanLinkedIn}`}
               target="_blank"
               rel="noreferrer"
-              className="underline hover:text-black"
+              className="underline hover:text-black whitespace-nowrap"
             >
-              🔗 {personalInfo.linkedin.replace(/^https?:\/\//, '')}
+              🔗 {cleanLinkedIn}
             </a>
           )}
           {personalInfo.website && (
             <a
-              href={`https://${personalInfo.website.replace(/^https?:\/\//, '')}`}
+              href={`https://${cleanWebsite}`}
               target="_blank"
               rel="noreferrer"
-              className="underline hover:text-black"
+              className="underline hover:text-black whitespace-nowrap"
             >
-              🌐 {personalInfo.website.replace(/^https?:\/\//, '')}
+              🌐 {cleanWebsite}
             </a>
           )}
         </div>
@@ -113,14 +138,14 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ data, styleConfig }
 
       {/* Executive Summary */}
       {summary && (
-        <section className="mb-3.5">
+        <section className="mb-2.5">
           <h2
-            className="font-black uppercase tracking-widest border-b-2 border-slate-900 pb-0.5 mb-1.5 flex items-center gap-2"
+            className="font-black uppercase tracking-widest border-b-2 pb-0.5 mb-1 flex items-center gap-2"
             style={{ fontSize: fs.section, color: accentColor, borderColor: accentColor }}
           >
             <span>Executive Summary</span>
           </h2>
-          <p className="text-justify text-[9.5pt] leading-relaxed text-slate-800 font-normal">
+          <p className="text-justify text-[8.5pt] leading-relaxed text-slate-800 font-normal">
             {summary}
           </p>
         </section>
@@ -128,39 +153,39 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ data, styleConfig }
 
       {/* Work Experience */}
       {experiences && experiences.length > 0 && (
-        <section className="mb-3.5">
+        <section className="mb-2.5">
           <h2
-            className="font-black uppercase tracking-widest border-b-2 border-slate-900 pb-0.5 mb-2"
+            className="font-black uppercase tracking-widest border-b-2 pb-0.5 mb-1.5"
             style={{ fontSize: fs.section, color: accentColor, borderColor: accentColor }}
           >
             Professional Experience
           </h2>
 
-          <div className="space-y-3">
+          <div className="space-y-2">
             {experiences.map((exp) => (
               <div key={exp.id} className="experience-block">
                 <div className="flex justify-between items-baseline">
-                  <span className="font-extrabold text-[10pt] text-slate-900">
+                  <span className="font-extrabold text-[9pt] text-slate-900">
                     {exp.role}
                   </span>
-                  <span className="text-[8.5pt] font-semibold text-slate-600 shrink-0">
+                  <span className="text-[8pt] font-semibold text-slate-600 shrink-0">
                     {exp.startDate} – {exp.current ? 'Present' : exp.endDate}
                   </span>
                 </div>
 
-                <div className="flex justify-between items-baseline text-[9pt] mb-1 text-slate-700">
-                  <span className="font-bold text-slate-800">
+                <div className="flex justify-between items-baseline text-[8.5pt] mb-0.5 text-slate-800">
+                  <span className="font-bold text-slate-900">
                     {exp.company}
                   </span>
                   {exp.location && (
-                    <span className="text-[8.5pt] text-slate-500 italic">
+                    <span className="text-[8pt] text-slate-500 italic">
                       {exp.location}
                     </span>
                   )}
                 </div>
 
                 {exp.bulletPoints && exp.bulletPoints.length > 0 && (
-                  <ul className="list-disc ml-4 space-y-0.5 text-[9pt] text-slate-800">
+                  <ul className="list-disc ml-3.5 space-y-0.5 text-[8.5pt] text-slate-800">
                     {exp.bulletPoints
                       .filter((bp) => bp.trim().length > 0)
                       .map((bp, idx) => (
@@ -178,40 +203,40 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ data, styleConfig }
 
       {/* Education */}
       {education && education.length > 0 && (
-        <section className="mb-3.5">
+        <section className="mb-2.5">
           <h2
-            className="font-black uppercase tracking-widest border-b-2 border-slate-900 pb-0.5 mb-2"
+            className="font-black uppercase tracking-widest border-b-2 pb-0.5 mb-1.5"
             style={{ fontSize: fs.section, color: accentColor, borderColor: accentColor }}
           >
             Education
           </h2>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             {education.map((edu) => (
               <div key={edu.id} className="education-block">
                 <div className="flex justify-between items-baseline">
-                  <span className="font-extrabold text-[9.5pt] text-slate-900">
+                  <span className="font-extrabold text-[9pt] text-slate-900">
                     {edu.school}
                   </span>
-                  <span className="text-[8.5pt] font-semibold text-slate-600 shrink-0">
+                  <span className="text-[8pt] font-semibold text-slate-600 shrink-0">
                     {edu.startDate} – {edu.current ? 'Present' : edu.endDate}
                   </span>
                 </div>
 
-                <div className="flex justify-between items-baseline text-[9pt]">
-                  <span className="font-semibold text-slate-800">
+                <div className="flex justify-between items-baseline text-[8.5pt]">
+                  <span className="font-bold text-slate-800">
                     {edu.degree}
                     {edu.gpa ? ` (GPA: ${edu.gpa})` : ''}
                   </span>
                   {edu.location && (
-                    <span className="text-[8.5pt] text-slate-500 italic">
+                    <span className="text-[8pt] text-slate-500 italic">
                       {edu.location}
                     </span>
                   )}
                 </div>
 
                 {edu.highlights && edu.highlights.length > 0 && (
-                  <ul className="list-disc ml-4 mt-1 space-y-0.5 text-[8.5pt] text-slate-700">
+                  <ul className="list-disc ml-3.5 mt-0.5 space-y-0.5 text-[8pt] text-slate-700">
                     {edu.highlights
                       .filter((h) => h.trim().length > 0)
                       .map((h, idx) => (
@@ -229,41 +254,41 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ data, styleConfig }
 
       {/* Projects */}
       {projects && projects.length > 0 && (
-        <section className="mb-3.5">
+        <section className="mb-2.5">
           <h2
-            className="font-black uppercase tracking-widest border-b-2 border-slate-900 pb-0.5 mb-2"
+            className="font-black uppercase tracking-widest border-b-2 pb-0.5 mb-1.5"
             style={{ fontSize: fs.section, color: accentColor, borderColor: accentColor }}
           >
             Projects Portfolio
           </h2>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             {projects.map((proj) => (
               <div key={proj.id} className="project-block">
                 <div className="flex justify-between items-baseline">
-                  <div className="font-extrabold text-[9.5pt] text-slate-900">
+                  <div className="font-extrabold text-[9pt] text-slate-900">
                     {proj.title}
                     {proj.link && (
-                      <span className="font-normal text-[8.5pt] ml-1.5 text-slate-600">
+                      <span className="font-normal text-[8pt] ml-1.5 text-slate-600">
                         ({proj.link})
                       </span>
                     )}
                   </div>
                   {(proj.startDate || proj.endDate) && (
-                    <span className="text-[8.5pt] font-semibold text-slate-600 shrink-0">
+                    <span className="text-[8pt] font-semibold text-slate-600 shrink-0">
                       {proj.startDate} {proj.startDate && proj.endDate ? '–' : ''} {proj.endDate}
                     </span>
                   )}
                 </div>
 
                 {proj.subtitle && (
-                  <div className="text-[8.5pt] italic text-slate-700 mb-0.5">
+                  <div className="text-[8pt] italic text-slate-700 mb-0.5">
                     {proj.subtitle}
                   </div>
                 )}
 
                 {proj.bulletPoints && proj.bulletPoints.length > 0 && (
-                  <ul className="list-disc ml-4 space-y-0.5 text-[9pt] text-slate-800">
+                  <ul className="list-disc ml-3.5 space-y-0.5 text-[8.5pt] text-slate-800">
                     {proj.bulletPoints
                       .filter((bp) => bp.trim().length > 0)
                       .map((bp, idx) => (
@@ -281,18 +306,18 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ data, styleConfig }
 
       {/* Skills */}
       {skills && skills.length > 0 && (
-        <section className="mb-3">
+        <section className="mb-2.5">
           <h2
-            className="font-black uppercase tracking-widest border-b-2 border-slate-900 pb-0.5 mb-1.5"
+            className="font-black uppercase tracking-widest border-b-2 pb-0.5 mb-1"
             style={{ fontSize: fs.section, color: accentColor, borderColor: accentColor }}
           >
             Core Competencies & Skills
           </h2>
 
-          <div className="grid grid-cols-1 gap-1 text-[9pt] text-slate-800">
+          <div className="grid grid-cols-1 gap-0.5 text-[8.5pt] text-slate-800">
             {skills.map((cat) => (
               <div key={cat.id} className="flex">
-                <span className="font-extrabold text-slate-900 w-44 shrink-0">
+                <span className="font-extrabold text-slate-900 w-36 shrink-0">
                   {cat.category}:
                 </span>
                 <span className="text-slate-800 font-medium">
@@ -306,21 +331,21 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ data, styleConfig }
 
       {/* Certifications */}
       {certifications && certifications.length > 0 && (
-        <section className="mb-2">
+        <section className="mb-1">
           <h2
-            className="font-black uppercase tracking-widest border-b-2 border-slate-900 pb-0.5 mb-1.5"
+            className="font-black uppercase tracking-widest border-b-2 pb-0.5 mb-1"
             style={{ fontSize: fs.section, color: accentColor, borderColor: accentColor }}
           >
             Certifications & Training
           </h2>
 
-          <div className="space-y-1 text-[9pt]">
+          <div className="space-y-0.5 text-[8.5pt]">
             {certifications.map((cert) => (
               <div key={cert.id} className="flex justify-between items-baseline">
-                <span className="font-bold text-slate-900">
+                <span className="font-extrabold text-slate-900">
                   {cert.name} – <span className="font-medium italic text-slate-700">{cert.issuer}</span>
                 </span>
-                <span className="text-[8.5pt] font-semibold text-slate-600 shrink-0">
+                <span className="text-[8pt] font-semibold text-slate-600 shrink-0">
                   {cert.issueDate}
                 </span>
               </div>

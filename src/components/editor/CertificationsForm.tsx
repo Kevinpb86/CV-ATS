@@ -56,7 +56,7 @@ export const CertificationsForm: React.FC<CertificationsFormProps> = ({ certific
           <button
             type="button"
             onClick={handleAdd}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-md shadow-indigo-600/20 transition"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-md shadow-rose-600/20 transition"
           >
             <Plus size={14} />
             <span>{t.btnAddCert}</span>
@@ -72,7 +72,7 @@ export const CertificationsForm: React.FC<CertificationsFormProps> = ({ certific
           {/* Header */}
           <div className="flex items-center justify-between pb-2.5 border-b border-slate-200">
             <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-extrabold shadow-2xs">
+              <span className="w-6 h-6 rounded-lg bg-rose-600 text-white flex items-center justify-center text-xs font-extrabold shadow-2xs">
                 {index + 1}
               </span>
               <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
@@ -117,7 +117,7 @@ export const CertificationsForm: React.FC<CertificationsFormProps> = ({ certific
                 value={item.name}
                 onChange={(e) => handleChange(item.id, 'name', e.target.value)}
                 placeholder="e.g. AWS Certified Solutions Architect"
-                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
               />
             </div>
 
@@ -130,7 +130,7 @@ export const CertificationsForm: React.FC<CertificationsFormProps> = ({ certific
                 value={item.issuer}
                 onChange={(e) => handleChange(item.id, 'issuer', e.target.value)}
                 placeholder="e.g. Amazon Web Services (AWS)"
-                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
               />
             </div>
           </div>
@@ -145,7 +145,7 @@ export const CertificationsForm: React.FC<CertificationsFormProps> = ({ certific
                 value={item.issueDate}
                 onChange={(e) => handleChange(item.id, 'issueDate', e.target.value)}
                 placeholder="e.g. Nov 2023"
-                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
               />
             </div>
 
@@ -158,7 +158,7 @@ export const CertificationsForm: React.FC<CertificationsFormProps> = ({ certific
                 value={item.url || ''}
                 onChange={(e) => handleChange(item.id, 'url', e.target.value)}
                 placeholder="e.g. aws.amazon.com/verify/123"
-                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 shadow-2xs transition-all"
+                className="w-full px-3 py-2 text-xs font-semibold bg-slate-50/70 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:border-rose-600 focus:ring-4 focus:ring-rose-600/10 shadow-2xs transition-all"
               />
             </div>
           </div>
@@ -169,7 +169,7 @@ export const CertificationsForm: React.FC<CertificationsFormProps> = ({ certific
         <button
           type="button"
           onClick={handleAdd}
-          className="w-full py-2.5 px-4 text-xs font-bold text-indigo-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-2xl flex items-center justify-center gap-2 transition shadow-2xs"
+          className="w-full py-2.5 px-4 text-xs font-bold text-rose-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-2xl flex items-center justify-center gap-2 transition shadow-2xs"
         >
           <Plus size={14} />
           <span>{t.btnAddCertMore}</span>
