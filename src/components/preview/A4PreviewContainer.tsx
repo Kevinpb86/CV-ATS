@@ -245,7 +245,7 @@ export const A4PreviewContainer: React.FC<A4PreviewContainerProps> = ({
                   onClick={() => setIsFormatOpen(false)}
                 />
 
-                <div className="absolute left-0 top-full mt-2 z-40 w-76 sm:w-80 bg-white rounded-2xl border border-slate-200 shadow-2xl p-4 space-y-3.5 animate-pop-in">
+                <div className="absolute right-0 sm:right-auto sm:left-0 top-full mt-2 z-40 w-[285px] sm:w-80 max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl border border-slate-200 shadow-2xl p-3.5 sm:p-4 space-y-3.5 animate-pop-in">
                   <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
                     <span className="text-[11px] font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
                       <SlidersHorizontal size={13} className="text-rose-600" />
