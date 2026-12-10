@@ -15,7 +15,12 @@ import {
   Award,
   Cpu,
   Feather,
-  Briefcase
+  Briefcase,
+  FolderOpen,
+  Undo2,
+  Redo2,
+  Moon,
+  Sun
 } from 'lucide-react';
 import { JobMatcherModal } from '@/components/ats-checker/JobMatcherModal';
 import { BrandLogo } from '@/components/brand/BrandLogo';
@@ -32,6 +37,14 @@ interface NavbarProps {
   onAddSkills: (skills: string[]) => void;
   isSidebarOpen: boolean;
   onToggleSidebar: () => void;
+  onOpenProfileManager?: () => void;
+  activeProfileName?: string;
+  canUndo?: boolean;
+  canRedo?: boolean;
+  onUndo?: () => void;
+  onRedo?: () => void;
+  isDarkMode?: boolean;
+  onToggleDarkMode?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -45,7 +58,15 @@ export const Navbar: React.FC<NavbarProps> = ({
   cvData,
   onAddSkills,
   isSidebarOpen,
-  onToggleSidebar
+  onToggleSidebar,
+  onOpenProfileManager,
+  activeProfileName,
+  canUndo = false,
+  canRedo = false,
+  onUndo,
+  onRedo,
+  isDarkMode = false,
+  onToggleDarkMode
 }) => {
   const [isJobMatcherOpen, setIsJobMatcherOpen] = useState<boolean>(false);
 
@@ -136,6 +157,57 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Right CTA Area */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* Undo / Redo */}
+            {(onUndo || onRedo) && (
+              <div className="hidden sm:flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <button
+                  type="button"
+                  onClick={onUndo}
+                  disabled={!canUndo}
+                  title="Undo (Ctrl+Z)"
+                  className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white disabled:opacity-35 disabled:pointer-events-none transition cursor-pointer"
+                >
+                  <Undo2 size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={onRedo}
+                  disabled={!canRedo}
+                  title="Redo (Ctrl+Y)"
+                  className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white disabled:opacity-35 disabled:pointer-events-none transition cursor-pointer"
+                >
+                  <Redo2 size={15} />
+                </button>
+              </div>
+            )}
+
+            {/* Dark Mode Toggle */}
+            {onToggleDarkMode && (
+              <button
+                type="button"
+                onClick={onToggleDarkMode}
+                title={isDarkMode ? 'Mode Terang' : 'Mode Gelap'}
+                className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer shrink-0"
+              >
+                {isDarkMode ? <Sun size={15} className="text-amber-500" /> : <Moon size={15} />}
+              </button>
+            )}
+
+            {/* Profile Manager & JSON Backup */}
+            {onOpenProfileManager && (
+              <button
+                type="button"
+                onClick={onOpenProfileManager}
+                className="flex items-center gap-1.5 px-3 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-slate-800 border border-slate-200 text-xs sm:text-sm font-bold transition cursor-pointer shrink-0"
+                title="Kelola Profil CV & Backup JSON"
+              >
+                <FolderOpen size={15} className="text-rose-600 shrink-0" />
+                <span className="hidden md:inline max-w-[110px] truncate">
+                  {activeProfileName || 'Profil CV'}
+                </span>
+              </button>
+            )}
+
             {/* Active Template Badge Pill (Desktop Only - Sized & Styled identically to ATS Score Card) */}
             <button
               type="button"

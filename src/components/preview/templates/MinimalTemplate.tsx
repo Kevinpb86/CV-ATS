@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { CVData, CVStyleConfig } from '@/types/cv';
+import { formatTechStack } from '@/utils/cvImportShare';
 
 interface TemplateProps {
   data: CVData;
@@ -251,7 +252,7 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) 
 
                 {proj.subtitle && (
                   <div className="text-[8pt] text-neutral-600 mb-0.5">
-                    Stack: {proj.subtitle}
+                    Stack: {formatTechStack(proj.subtitle)}
                   </div>
                 )}
 

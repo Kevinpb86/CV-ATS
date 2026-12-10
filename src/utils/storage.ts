@@ -1,9 +1,11 @@
-import { CVData, Language } from '@/types/cv';
+import { CVData, CVProfile, CVTemplateType, Language } from '@/types/cv';
 import { EMPTY_CV_DATA } from './defaultData';
 
 const STORAGE_KEY = 'careerpeak_cv_ats_data';
 const TEMPLATE_STORAGE_KEY = 'careerpeak_cv_ats_template';
 const LANG_STORAGE_KEY = 'careerpeak_cv_ats_lang';
+const PROFILES_STORAGE_KEY = 'careerpeak_cv_ats_profiles';
+const ACTIVE_PROFILE_STORAGE_KEY = 'careerpeak_cv_ats_active_profile';
 
 export function loadSavedCVData(): CVData {
   if (typeof window === 'undefined') {
@@ -104,4 +106,56 @@ export function importCVFromJSON(file: File): Promise<CVData> {
     reader.onerror = () => reject(new Error('Gagal membaca file.'));
     reader.readAsText(file);
   });
+}
+
+export function loadProfiles(): CVProfile[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(PROFILES_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed;
+      }
+    }
+  } catch (err) {
+    console.error('Error loading profiles:', err);
+  }
+  const initialData = loadSavedCVData();
+  const initialTemplate = (loadSavedTemplate() as CVTemplateType) || 'harvard';
+  const defaultProfile: CVProfile = {
+    id: 'default',
+    name: initialData.personalInfo.fullName?.trim() || 'CV Utama',
+    updatedAt: new Date().toISOString(),
+    data: initialData,
+    template: initialTemplate
+  };
+  return [defaultProfile];
+}
+
+export function saveProfiles(profiles: CVProfile[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(profiles));
+  } catch (err) {
+    console.error('Error saving profiles:', err);
+  }
+}
+
+export function loadActiveProfileId(): string {
+  if (typeof window === 'undefined') return 'default';
+  try {
+    return localStorage.getItem(ACTIVE_PROFILE_STORAGE_KEY) || 'default';
+  } catch {
+    return 'default';
+  }
+}
+
+export function saveActiveProfileId(id: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(ACTIVE_PROFILE_STORAGE_KEY, id);
+  } catch (err) {
+    console.error('Error saving active profile id:', err);
+  }
 }

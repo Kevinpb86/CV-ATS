@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import { CVData, Language } from '@/types/cv';
+import { CVData, CVSectionKey, Language } from '@/types/cv';
 import { PersonalInfoForm } from './PersonalInfoForm';
 import { ExperienceForm } from './ExperienceForm';
 import { EducationForm } from './EducationForm';
@@ -263,6 +263,69 @@ export const EditorSidebar: React.FC<EditorSidebarProps> = ({ data, onChange, la
             language={language}
           />
         )}
+
+        {/* Section Order Control */}
+        <div className="mt-6 pt-4 border-t border-slate-200">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+            {language === 'en' ? 'Section Order' : 'Urutan Section CV'}
+          </p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+            {(
+              data.sectionOrder || [
+                'summary',
+                'experiences',
+                'education',
+                'skills',
+                'projects',
+                'certifications'
+              ]
+            ).map((sec, idx, arr) => {
+              const labels: Record<CVSectionKey, string> = {
+                summary: 'Summary',
+                experiences: 'Experience',
+                education: 'Education',
+                skills: 'Skills',
+                projects: 'Projects',
+                certifications: 'Certifications'
+              };
+              const move = (dir: -1 | 1) => {
+                const target = idx + dir;
+                if (target < 0 || target >= arr.length) return;
+                const next = [...arr];
+                [next[idx], next[target]] = [next[target], next[idx]];
+                onChange({ ...data, sectionOrder: next });
+              };
+              return (
+                <div
+                  key={sec}
+                  className="flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-semibold text-slate-700"
+                >
+                  <span className="truncate">{labels[sec]}</span>
+                  <div className="flex items-center gap-0.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => move(-1)}
+                      disabled={idx === 0}
+                      className="p-0.5 hover:bg-slate-200 rounded disabled:opacity-30 cursor-pointer"
+                      title="Geser naik"
+                    >
+                      <ChevronLeft size={12} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => move(1)}
+                      disabled={idx === arr.length - 1}
+                      className="p-0.5 hover:bg-slate-200 rounded disabled:opacity-30 cursor-pointer"
+                      title="Geser turun"
+                    >
+                      <ChevronRight size={12} />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </div>
   );

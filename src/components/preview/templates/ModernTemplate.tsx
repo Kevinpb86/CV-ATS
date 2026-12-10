@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { CVData, CVStyleConfig } from '@/types/cv';
+import { formatTechStack } from '@/utils/cvImportShare';
 
 interface TemplateProps {
   data: CVData;
@@ -284,7 +285,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ data, styleConfig }) =
 
                 {proj.subtitle && (
                   <div className="text-[8.5pt] italic text-slate-700 mb-0.5">
-                    {proj.subtitle}
+                    {formatTechStack(proj.subtitle)}
                   </div>
                 )}
 

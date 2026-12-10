@@ -408,7 +408,7 @@ export const A4PreviewContainer: React.FC<A4PreviewContainerProps> = ({
       </div>
 
       {/* A4 Sheet Viewport Container */}
-      <div className="p-2 sm:p-6 lg:p-8 flex justify-center bg-slate-200/50 bg-dot-pattern min-h-[420px] sm:min-h-[900px] overflow-x-auto print:p-0 print:m-0 print:bg-white print:overflow-visible print:min-h-0">
+      <div className="p-2 sm:p-6 lg:p-8 flex justify-center bg-slate-200/50 bg-dot-pattern min-h-[420px] sm:min-h-[900px] overflow-x-auto no-scrollbar print:p-0 print:m-0 print:bg-white print:overflow-visible print:min-h-0">
         <div
           className="transition-transform origin-top duration-200 ease-out print:transform-none print:m-0 print:p-0 print:border-none print:shadow-none"
           style={{ transform: `scale(${zoomLevel})` }}
@@ -425,6 +425,17 @@ export const A4PreviewContainer: React.FC<A4PreviewContainerProps> = ({
             }}
           >
             {renderTemplate()}
+
+            {/* Visual Page Break Indicator (A4 height = 297mm, hidden on print) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 right-0 border-t-2 border-dashed border-rose-400/70 print:hidden flex justify-end pr-3"
+              style={{ top: '297mm' }}
+            >
+              <span className="-translate-y-1/2 px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-[10px] font-bold text-rose-600 shadow-2xs">
+                {language === 'en' ? 'Page 1 / Page 2 Break' : 'Batas Halaman 1 / 2'}
+              </span>
+            </div>
           </div>
         </div>
       </div>

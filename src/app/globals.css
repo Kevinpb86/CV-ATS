@@ -229,7 +229,15 @@ section[aria-label="Editor Form CV"] .rounded-2xl:hover {
   /* Compact section spacing during print to guarantee 1-page fit */
   .cv-template section {
     margin-bottom: 7px !important;
-    page-break-inside: avoid !important;
+    page-break-inside: auto !important;
+    break-inside: auto !important;
+  }
+
+  #cv-print-area {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding: 0 !important;
   }
 
   .cv-template .experience-block,
@@ -239,12 +247,19 @@ section[aria-label="Editor Form CV"] .rounded-2xl:hover {
   }
 
   /* Reset main layout grid */
+  html,
+  body,
+  body > div,
+  .min-h-screen,
   main {
     display: block !important;
     max-width: 100% !important;
     padding: 0 !important;
     margin: 0 !important;
     width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
   }
 
   main > section:last-child {
@@ -286,4 +301,18 @@ section[aria-label="Editor Form CV"] .rounded-2xl:hover {
     size: A4 portrait;
     margin: 8mm 12mm;
   }
+}
+
+/* Justify all bullet descriptions (experience, projects, education) in CV preview & print */
+#cv-print-area ul li {
+  text-align: justify;
+}
+
+/* Hide scrollbars cleanly on preview viewport */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

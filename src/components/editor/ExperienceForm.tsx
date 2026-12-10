@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { ExperienceItem, Language } from '@/types/cv';
 import { Briefcase, Plus, Trash2, ChevronUp, ChevronDown, Sparkles, PlusCircle, BookOpen } from 'lucide-react';
 import { getTranslation } from '@/utils/translations';
+import { checkBulletQuality } from '@/utils/atsAnalyzer';
 import { AchievementLibraryModal } from './AchievementLibraryModal';
 
 interface ExperienceFormProps {
@@ -300,6 +301,31 @@ export const ExperienceForm: React.FC<ExperienceFormProps> = ({
                     <Trash2 size={13} />
                   </button>
                 </div>
+                {bullet.trim().length > 0 && (() => {
+                  const q = checkBulletQuality(bullet);
+                  return (
+                    <div className="flex flex-wrap items-center gap-1.5 pl-4 text-[10px]">
+                      <span
+                        className={`px-1.5 py-0.5 rounded font-bold ${
+                          q.hasActionVerb
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-amber-50 text-amber-700 border border-amber-200'
+                        }`}
+                      >
+                        {q.hasActionVerb ? '✓ Action Verb' : '+ Tambah Action Verb'}
+                      </span>
+                      <span
+                        className={`px-1.5 py-0.5 rounded font-bold ${
+                          q.hasMetric
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-slate-100 text-slate-600 border border-slate-200'
+                        }`}
+                      >
+                        {q.hasMetric ? '✓ Metrik/Angka' : '+ Tambah Angka/Metrik'}
+                      </span>
+                    </div>
+                  );
+                })()}
 
                 <div className="flex flex-wrap items-center gap-1 pl-4 text-[9px] text-slate-500">
                   <span className="font-semibold text-slate-500">{t.insertVerb}</span>

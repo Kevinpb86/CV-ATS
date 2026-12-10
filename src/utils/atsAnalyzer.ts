@@ -219,3 +219,29 @@ export function analyzeAtsCompliance(cv: CVData): AtsAnalysisResult {
     suggestions
   };
 }
+
+export interface BulletQualityResult {
+  hasActionVerb: boolean;
+  hasMetric: boolean;
+  isTooShort: boolean;
+  quality: 'good' | 'fair' | 'weak';
+}
+
+export function checkBulletQuality(bullet: string): BulletQualityResult {
+  const trimmed = bullet.trim();
+  const lower = trimmed.toLowerCase();
+  const hasActionVerb = COMMON_ACTION_VERBS.some((verb) =>
+    new RegExp(`\\b${verb}\\b`, 'i').test(lower)
+  );
+  const hasMetric = /\d+[%+]?|\$\d+|rp\s?\d+/i.test(trimmed);
+  const isTooShort = trimmed.length > 0 && trimmed.split(/\s+/).length < 5;
+
+  let quality: 'good' | 'fair' | 'weak' = 'weak';
+  if (hasActionVerb && hasMetric && !isTooShort) {
+    quality = 'good';
+  } else if ((hasActionVerb || hasMetric) && !isTooShort) {
+    quality = 'fair';
+  }
+
+  return { hasActionVerb, hasMetric, isTooShort, quality };
+}

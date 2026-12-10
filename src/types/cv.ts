@@ -80,6 +80,14 @@ export interface CoverLetterData {
   closing: string;
 }
 
+export type CVSectionKey =
+  | 'summary'
+  | 'experiences'
+  | 'education'
+  | 'skills'
+  | 'projects'
+  | 'certifications';
+
 export interface CVData {
   personalInfo: PersonalInfo;
   summary: string;
@@ -89,6 +97,15 @@ export interface CVData {
   projects: ProjectItem[];
   certifications: CertificationItem[];
   coverLetter?: CoverLetterData;
+  sectionOrder?: CVSectionKey[];
+}
+
+export interface CVProfile {
+  id: string;
+  name: string;
+  updatedAt: string;
+  data: CVData;
+  template: CVTemplateType;
 }
 
 export interface CVStyleConfig {
